@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bike fit live v1.3</title>
+<meta name="robots" content="noindex,nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecf7);--mut:light-dark(#566078,#97a1ba);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf0,#232b45);--co:#1240e0;--coi:light-dark(#1240e0,#7d9bff);--bad:#e5484d}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+button,select,label.btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--zone);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+button:focus-visible,select:focus-visible,label.btn:focus-within{outline:3px solid var(--coi);outline-offset:2px}
+.pri{background:var(--co);border-color:var(--co);color:#fff}
+.wrap{max-width:1240px;margin:0 auto;padding:0 16px}
+header{background:var(--co);color:#fff;padding:16px 0 14px}
+header h1{font-size:clamp(24px,4vw,36px)}
+header p{margin:4px 0 0;opacity:.85;font-size:14px}
+.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;padding-top:18px;padding-bottom:24px}
+@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#0a0d18;border-radius:10px;overflow:hidden;position:relative;min-height:200px}
+#cv{display:block;width:100%;height:auto}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#c9d2ea;text-align:center;padding:20px}
+.empty[hidden]{display:none}
+#gate{position:fixed;inset:0;z-index:9;background:var(--co);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
+#gate[hidden]{display:none}
+#gate form{display:grid;gap:12px;width:min(100%,360px)}
+#gate input{font:16px Inter,sans-serif;min-height:48px;padding:0 14px;border-radius:8px;border:0}
+#gate button{background:#fff;color:var(--co);border:0;justify-content:center;font-weight:600}
+#gate p{margin:0;min-height:1.4em}
+.empty b{font:600 20px "Space Grotesk",sans-serif;color:#fff}
+#msg{background:var(--zone);border-left:4px solid var(--co);padding:10px 14px;margin:12px 0;font-size:15px;border-radius:0 8px 8px 0}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.small{font-size:13px;color:var(--mut)}
+aside h2{font-size:22px;margin-bottom:4px}
+.kpi{display:flex;gap:18px;align-items:baseline;margin:8px 0 14px;flex-wrap:wrap}
+.kpi strong{font:600 44px "Space Grotesk",sans-serif;line-height:1}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.row .n{font-weight:600}
+.row .d{font-size:13px;color:var(--mut);grid-column:1}
+.row .live{font:500 15px "Space Grotesk",sans-serif;color:var(--mut);grid-row:1/3;grid-column:2;text-align:end}
+.row .st{font:600 26px "Space Grotesk",sans-serif;grid-row:1/3;grid-column:3;text-align:end;min-width:4.2em}
+.row .st small{display:block;font:500 12px Inter,sans-serif;color:var(--mut)}
+.ok{color:var(--coi)}.out{color:var(--bad)}
+#ch{width:100%;height:120px;display:block;background:var(--zone);border-radius:8px;margin-top:14px}
+#rep{white-space:pre-wrap;font-size:13px;background:var(--zone);padding:10px;border-radius:8px;display:none}
+.help{background:var(--zone);padding:26px 0 34px}
+.help h2{font-size:clamp(22px,3.5vw,30px);margin-bottom:14px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
+.cols h3{font-size:18px;margin-bottom:8px;color:var(--coi)}
+.cols ol,.cols ul{margin:0;padding-left:20px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="gate"><form id="gf"><h1>Bike fit live</h1><input id="gp" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button type="submit">Entra</button><p id="ge"></p></form></div>
+<header><div class="wrap"><h1>Bike fit live</h1><p>v1.3 · fotocamera in diretta · riconoscimento automatico delle articolazioni</p></div></header>
+
+<div class="wrap main">
+<section>
+  <div class="stage">
+    <canvas id="cv" width="1280" height="720"></canvas>
+    <div class="empty" id="empty"><b>Avvia la fotocamera</b><span>posiziona il tablet di lato al ciclista, perpendicolare alla bici</span></div>
+  </div>
+  <div id="msg">Caricamento del modello di riconoscimento… (serve internet, circa 10 MB la prima volta)</div>
+  <div class="bar">
+    <button id="bCam" class="pri" disabled>Fotocamera</button>
+    <button id="bFlip" disabled>Cambia fotocamera</button>
+    <button id="bDemo">Demo</button>
+    <label class="btn">Video da file<input id="file" type="file" accept="video/*" hidden></label>
+    <button id="bRun">Pausa analisi</button>
+    <select id="side" aria-label="Lato"><option value="auto">Lato: automatico</option><option value="L">Lato sinistro</option><option value="R">Lato destro</option></select>
+  </div>
+  <p class="small">Il lato è quello del corpo rivolto verso la fotocamera. La modalità automatica sceglie il lato che il modello vede meglio.</p>
+</section>
+
+<aside>
+  <h2>Angoli</h2>
+  <div class="kpi"><div><strong id="cad">—</strong> <span class="small">rpm</span></div><div class="small" id="nfr">0 fotogrammi analizzati</div><div class="small" id="fps"></div></div>
+  <div class="rows" id="rows"></div>
+  <canvas id="ch"></canvas>
+  <p class="small">Angolo del ginocchio negli ultimi 6 s · fascia 140–150° = estensione di riferimento</p>
+  <div class="bar"><button id="bReset">Azzera statistiche</button><button id="bCopy">Copia report</button></div>
+  <pre id="rep"></pre>
+  <p class="small">Valori di riferimento indicativi: il comfort, gli eventuali dolori e la flessibilità del ciclista contano più del numero.</p>
+</aside>
+</div>
+
+<section class="help"><div class="wrap">
+  <h2>Come usarla</h2>
+  <div class="cols">
+    <div><h3>Prima volta</h3><ol>
+      <li>Copia il file sul tablet e aprilo con Chrome</li>
+      <li>Attendi il messaggio "Modello pronto"</li>
+      <li>Premi Fotocamera e consenti l'accesso</li></ol></div>
+    <div><h3>Ripresa</h3><ul>
+      <li>Tablet perpendicolare alla bici, all'altezza del movimento centrale, a 2–3 m</li>
+      <li>Ciclista intero nell'inquadratura, dalla testa alle ruote</li>
+      <li>Molta luce, sfondo uniforme, abbigliamento aderente</li>
+      <li>Tablet in orizzontale</li></ul></div>
+    <div><h3>Misura</h3><ol>
+      <li>Fai pedalare 1–2 minuti al ritmo abituale</li>
+      <li>Premi Azzera statistiche e lascia analizzare 30–60 s</li>
+      <li>Leggi P95 e P5: corrispondono ai punti morti della pedalata</li>
+      <li>Dopo ogni regolazione della bici, azzera e ripeti</li></ol></div>
+  </div>
+</div></section>
+
+<script type="module">
+import {PoseLandmarker,FilesetResolver} from "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14";
+const $=i=>document.getElementById(i);
+const cv=$('cv'),ctx=cv.getContext('2d');
+const ch=$('ch'),cx=ch.getContext('2d');
+const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');
+const J=['spalla','gomito','polso','anca','ginocchio','caviglia','piede'];
+const IDX={L:[11,13,15,23,25,27,31],R:[12,14,16,24,26,28,32]};
+let lm=null,W=1280,H=720,stream=null,facing='environment',srcType=null,analyzing=true,side='L',pts={},hist=[],clock=0,lastT=-1,lastTs=0,lastPanel=0,frames=0,fpsT=performance.now();
+
+const msg=t=>{$('msg').textContent=t};
+/* accesso con password (protezione leggera contro i curiosi) */
+const GH='5b90f87dfc5290b25d4eccedae1b9aa1406d00f2201bcb0082c39c6fda2b39fc';
+const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
+try{if(localStorage.getItem('bf_ok')===GH)$('gate').hidden=true}catch(e){}
+$('gf').addEventListener('submit',async e=>{e.preventDefault();
+  if(await sha($('gp').value)===GH){try{localStorage.setItem('bf_ok',GH)}catch(_){}$('gate').hidden=true}else $('ge').textContent='Password errata'});
+
+
+/* modello */
+(async()=>{try{
+  const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
+  const opts=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",delegate:d},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
+  try{lm=await PoseLandmarker.createFromOptions(vision,opts("GPU"))}catch(e){lm=await PoseLandmarker.createFromOptions(vision,opts("CPU"))}
+  if(srcType!=='demo')msg('Modello pronto. Premi Fotocamera oppure carica un video.');$('bCam').disabled=false;$('bFlip').disabled=false;
+}catch(e){msg('Non riesco a caricare il modello: controlla la connessione internet e riapri il file con Chrome. La Demo funziona comunque. ('+e.message+')')}})();
+
+/* angoli */
+const ang=(a,b,c)=>{const ux=a.x-b.x,uy=a.y-b.y,vx=c.x-b.x,vy=c.y-b.y;const d=(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy));return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI};
+function angles(){const p=pts;if(J.some(k=>!p[k]))return null;
+  return{knee:ang(p.anca,p.ginocchio,p.caviglia),hip:ang(p.spalla,p.anca,p.ginocchio),
+    torso:Math.atan2(p.anca.y-p.spalla.y,Math.abs(p.spalla.x-p.anca.x))*180/Math.PI,
+    shoulder:ang(p.anca,p.spalla,p.gomito),elbow:ang(p.spalla,p.gomito,p.polso),ankle:ang(p.ginocchio,p.caviglia,p.piede)}}
+const pct=(a,q)=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y);const i=(s.length-1)*q/100,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+const ROWS=[
+ {n:'Ginocchio · estensione',d:'Punto morto inferiore (P95)',k:'knee',q:95,ref:[140,150]},
+ {n:'Ginocchio · flessione',d:'Punto morto superiore (P5)',k:'knee',q:5,ref:[65,80]},
+ {n:'Anca · chiusura massima',d:'Busto–coscia (P5)',k:'hip',q:5,ref:null},
+ {n:'Busto',d:'Inclinazione sull’orizzontale (mediana)',k:'torso',q:50,ref:[35,50]},
+ {n:'Spalla',d:'Busto–braccio (mediana)',k:'shoulder',q:50,ref:[80,100]},
+ {n:'Gomito',d:'Mediana',k:'elbow',q:50,ref:[150,165]},
+ {n:'Caviglia',d:'Escursione P5–P95 (ginocchio–caviglia–punta)',k:'ankle',q:'range',ref:null}
+];
+$('rows').innerHTML=ROWS.map((r,i)=>`<div class="row"><span class="n">${r.n}</span><span class="d">${r.d}${r.ref?` · rif. ${r.ref[0]}–${r.ref[1]}°`:''}</span><span class="live" id="l${i}">—</span><span class="st" id="s${i}">—</span></div>`).join('');
+
+function stats(){const cols={};for(const k of['knee','hip','torso','shoulder','elbow','ankle'])cols[k]=hist.map(h=>h.a[k]);
+  return ROWS.map(r=>{const a=cols[r.k];if(a.length<30)return null;
+    if(r.q==='range')return{txt:`${pct(a,5).toFixed(0)}–${pct(a,95).toFixed(0)}°`,cls:''};
+    const v=pct(a,r.q);let cls='',tag='';if(r.ref){if(v<r.ref[0]){cls='out';tag='sotto'}else if(v>r.ref[1]){cls='out';tag='sopra'}else{cls='ok';tag='in fascia'}}
+    return{txt:`${v.toFixed(0)}°`,cls,tag}})}
+function cadence(){const last=hist.filter(h=>h.t>clock-10);if(last.length<30)return null;const span=last[last.length-1].t-last[0].t;if(span<2)return null;
+  const m=last.reduce((s,h)=>s+h.a.knee,0)/last.length;let st=0,c=0;
+  for(const h of last){if(st<=0&&h.a.knee>m+3){if(st<0)c++;st=1}else if(st>=0&&h.a.knee<m-3)st=-1}return c/span*60}
+function panel(){const a=angles(),s=stats();
+  ROWS.forEach((r,i)=>{$('l'+i).textContent=a?`${a[r.k].toFixed(0)}° ora`:'—';const e=$('s'+i),x=s[i];e.className='st '+(x?x.cls:'');e.innerHTML=x?`${x.txt}${x.tag?`<small>${x.tag}</small>`:''}`:'—'});
+  const c=cadence();$('cad').textContent=c?c.toFixed(0):'—';$('nfr').textContent=`${hist.length} fotogrammi analizzati`;chart()}
+function chart(){const w=ch.clientWidth,h=ch.clientHeight,dp=devicePixelRatio||1;if(ch.width!==w*dp){ch.width=w*dp;ch.height=h*dp}
+  cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,w,h);const y=v=>h-(v-50)/(175-50)*h;
+  cx.fillStyle='rgba(18,64,224,.18)';cx.fillRect(0,y(150),w,y(140)-y(150));
+  const p6=hist.filter(p=>p.t>clock-6);if(p6.length<2)return;
+  cx.strokeStyle=getComputedStyle(document.documentElement).getPropertyValue('--coi').trim()||'#1240e0';cx.lineWidth=2;cx.beginPath();
+  p6.forEach((p,i)=>{const X=(p.t-(clock-6))/6*w;i?cx.lineTo(X,y(p.a.knee)):cx.moveTo(X,y(p.a.knee))});cx.stroke()}
+
+/* punti dal modello */
+function update(l){
+  const want=$('side').value;
+  if(want==='auto'){const v=s=>IDX[s].reduce((t,i)=>t+(l[i].visibility??0),0);const o=side==='L'?'R':'L';if(v(o)>v(side)+.5)side=o}else side=want;
+  let ok=true;
+  IDX[side].forEach((i,n)=>{const k=J[n],x=l[i].x*W,y=l[i].y*H,vis=l[i].visibility??1,p=pts[k];
+    if(!p)pts[k]={x,y,lost:vis<.5};else{p.x+=.6*(x-p.x);p.y+=.6*(y-p.y);p.lost=vis<.5}
+    if(vis<.5)ok=false});
+  return ok}
+
+function overlay(){const p=pts;const L=arr=>{const q=arr.map(k=>p[k]).filter(Boolean);if(q.length<2)return;ctx.beginPath();q.forEach((o,i)=>i?ctx.lineTo(o.x,o.y):ctx.moveTo(o.x,o.y));ctx.stroke()};
+  ctx.lineWidth=Math.max(3,W/250);ctx.strokeStyle='#7d9bff';ctx.lineCap='round';ctx.lineJoin='round';
+  L(['spalla','gomito','polso']);L(['spalla','anca','ginocchio','caviglia','piede']);
+  for(const k of J){const o=p[k];if(!o)continue;ctx.beginPath();ctx.arc(o.x,o.y,W/110,0,7);ctx.lineWidth=3;ctx.strokeStyle=o.lost?'#e5484d':'#fff';ctx.fillStyle='rgba(18,64,224,.8)';ctx.fill();ctx.stroke()}
+  const a=angles();if(a){ctx.font=`600 ${Math.round(W/34)}px "Space Grotesk",sans-serif`;ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=5;
+    for(const[k,v]of[['ginocchio',a.knee],['anca',a.hip],['gomito',a.elbow]]){const o=p[k],t=v.toFixed(0)+'°',X=o.x+W/40,Y=o.y-W/60;ctx.strokeText(t,X,Y);ctx.fillText(t,X,Y)}}}
+
+function size(){const w=vid.videoWidth,h=vid.videoHeight;if(!w)return;const s=Math.min(1,1280/w);W=Math.round(w*s);H=Math.round(h*s);cv.width=W;cv.height=H}
+
+/* demo: ciclista simulato, punti generati come se li avesse trovati il modello */
+const P=(x,y)=>({x,y}),DS=1.5,DX=100,tp=o=>P(DX+DS*o.x,DS*o.y);
+let demoT=0,demoLast=0;
+function ik(h,a,l1,l2){const dx=a.x-h.x,dy=a.y-h.y;let d=Math.hypot(dx,dy);d=Math.min(d,l1+l2-.01);const A=(l1*l1-l2*l2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,l1*l1-A*A));const mx=h.x+A*dx/d,my=h.y+A*dy/d;const k1=P(mx+hh*dy/d,my-hh*dx/d),k2=P(mx-hh*dy/d,my+hh*dx/d);return k1.x>k2.x?k1:k2}
+function pose(t){const th=t*Math.PI*3,C=P(395,370),pd=P(C.x+52*Math.sin(th),C.y-52*Math.cos(th));
+  const anca=P(330,148),caviglia=P(pd.x-16,pd.y-20+5*Math.sin(th)),piede=P(pd.x+16,pd.y-2);
+  const ginocchio=ik(anca,caviglia,145,145),spalla=P(456,34+1.5*Math.sin(th*2));
+  return{C,pd,anca,caviglia,piede,ginocchio,spalla,gomito:P(504,87),polso:P(566,119)}}
+function seg(arr,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();arr.forEach((o,i)=>i?ctx.lineTo(o.x,o.y):ctx.moveTo(o.x,o.y));ctx.stroke()}
+function drawDemo(p){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1c2230';ctx.fillRect(0,0,W,H);
+  ctx.setTransform(DS,0,0,DS,DX,0);ctx.fillStyle='#151a25';ctx.fillRect(-DX/DS,440,W,60);
+  ctx.strokeStyle='#454c5c';ctx.lineWidth=7;for(const x of[220,570]){ctx.beginPath();ctx.arc(x,370,95,0,7);ctx.stroke()}
+  const f='#5c6478';seg([P(220,370),P(395,370),P(325,175),P(220,370)],9,f);seg([P(325,175),P(520,185),P(395,370)],9,f);seg([P(520,185),P(570,370)],9,f);seg([P(520,185),P(540,120),P(575,118)],8,f);seg([P(300,163),P(352,163)],8,'#3a4050');
+  seg([p.C,p.pd],5,'#8b93a5');const b='#7d8597';seg([p.spalla,p.anca],22,b);seg([p.anca,p.ginocchio,p.caviglia,p.piede],16,b);seg([p.spalla,p.gomito,p.polso],12,b);
+  ctx.fillStyle=b;ctx.beginPath();ctx.arc(p.spalla.x+42,p.spalla.y-30,24,0,7);ctx.fill();ctx.setTransform(1,0,0,1,0,0)}
+function demoStep(){const now=performance.now()/1000,dt=Math.min(.1,now-demoLast);demoLast=now;
+  if(analyzing){demoT+=dt;clock=demoT}const p=pose(demoT);drawDemo(p);
+  for(const k of J){const o=tp(p[k]),nx=o.x+(Math.random()-.5)*6,ny=o.y+(Math.random()-.5)*6,q=pts[k];
+    if(!q)pts[k]={x:nx,y:ny,lost:false};else{q.x+=.6*(nx-q.x);q.y+=.6*(ny-q.y);q.lost=false}}
+  if(analyzing){const a=angles();if(a){hist.push({t:clock,a});if(hist.length>5000)hist.shift()}}
+  overlay();frames++}
+
+function loop(){requestAnimationFrame(loop);
+  if(srcType==='demo'){demoStep();const now=performance.now();if(now-fpsT>1000){$('fps').textContent=`${Math.round(frames*1000/(now-fpsT))} fps analisi`;frames=0;fpsT=now}if(now-lastPanel>150){lastPanel=now;panel()}return}
+  if(!srcType||!lm||vid.readyState<2)return;
+  const t=vid.currentTime;if(t===lastT)return;
+  if(srcType==='file'){clock+=t>lastT?t-lastT:1/30}else clock=performance.now()/1000;
+  lastT=t;if(cv.width!==Math.round(vid.videoWidth*Math.min(1,1280/vid.videoWidth)))size();
+  ctx.drawImage(vid,0,0,W,H);
+  let ts=performance.now();if(ts<=lastTs)ts=lastTs+1;lastTs=ts;
+  const r=lm.detectForVideo(vid,ts);let good=false;
+  if(r.landmarks&&r.landmarks[0])good=update(r.landmarks[0]);
+  if(analyzing&&good){const a=angles();if(a){hist.push({t:clock,a});if(hist.length>5000)hist.shift()}}
+  overlay();frames++;
+  const now=performance.now();if(now-fpsT>1000){$('fps').textContent=`${Math.round(frames*1000/(now-fpsT))} fps analisi`;frames=0;fpsT=now}
+  if(now-lastPanel>150){lastPanel=now;panel()}}
+requestAnimationFrame(loop);
+
+async function startCam(){
+  if(stream)stream.getTracks().forEach(t=>t.stop());
+  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1280},height:{ideal:720},frameRate:{ideal:60}}})}
+  catch(e){msg('Accesso alla fotocamera negato o non disponibile. Se il file è aperto da un indirizzo content:// Chrome blocca la fotocamera: aprilo da file:/// oppure da un indirizzo https. ('+e.name+')');return}
+  vid.removeAttribute('src');vid.loop=false;vid.srcObject=stream;await vid.play().catch(()=>{});
+  size();srcType='cam';lastT=-1;pts={};hist=[];$('empty').hidden=true;
+  const st=stream.getVideoTracks()[0].getSettings();msg(`Fotocamera attiva (${st.width||'?'}×${st.height||'?'}, ${Math.round(st.frameRate||0)} fps). Fai pedalare, poi premi Azzera statistiche.`)}
+$('bCam').addEventListener('click',startCam);
+$('bDemo').addEventListener('click',()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.pause();
+  W=1280;H=720;cv.width=W;cv.height=H;srcType='demo';demoT=0;demoLast=performance.now()/1000;clock=0;pts={};hist=[];side='L';analyzing=true;$('bRun').textContent='Pausa analisi';$('empty').hidden=true;
+  msg('Demo: ciclista simulato a 90 rpm. I punti sono generati con un leggero rumore, come farebbe il modello su un video reale.')});
+$('bFlip').addEventListener('click',()=>{facing=facing==='environment'?'user':'environment';startCam()});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
+  vid.srcObject=null;vid.src=URL.createObjectURL(f);vid.loop=true;vid.play().then(()=>{size();srcType='file';lastT=-1;clock=0;pts={};hist=[];$('empty').hidden=true;msg('Analisi del video in corso (in loop).')}).catch(()=>msg('Questo video non si apre: prova un MP4 (H.264).'))});
+$('bRun').addEventListener('click',()=>{analyzing=!analyzing;$('bRun').textContent=analyzing?'Pausa analisi':'Riprendi analisi';if(srcType==='file'){analyzing?vid.play():vid.pause()}});
+$('bReset').addEventListener('click',()=>{hist=[];panel()});
+$('bCopy').addEventListener('click',()=>{const s=stats(),c=cadence();
+  const txt=['Bike fit live v1.3 – '+new Date().toLocaleString('it-IT'),`Lato analizzato: ${side==='L'?'sinistro':'destro'}`,`Cadenza: ${c?c.toFixed(0)+' rpm':'n.d.'}`,`Fotogrammi: ${hist.length}`,...ROWS.map((r,i)=>`${r.n} – ${r.d}: ${s[i]?s[i].txt+(s[i].tag?' ('+s[i].tag+')':''):'n.d.'}${r.ref?` [rif. ${r.ref[0]}–${r.ref[1]}°]`:''}`)].join('\n');
+  const rep=$('rep');rep.textContent=txt;rep.style.display='block';
+  navigator.clipboard?.writeText(txt).then(()=>msg('Report copiato negli appunti.'),()=>msg('Copia non consentita: il report è sotto, selezionalo a mano.'))});
+new ResizeObserver(chart).observe(ch);
+panel();
+</script>
+</body>
+</html>
