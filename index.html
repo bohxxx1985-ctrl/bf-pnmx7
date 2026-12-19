@@ -3,164 +3,218 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Bike fit live v1.4</title>
+<title>Bike fit live v1.5</title>
 <meta name="robots" content="noindex,nofollow">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#0b0d14,#e8ecf7);--mut:light-dark(#566078,#97a1ba);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#d5dcf0,#232b45);--co:#1240e0;--coi:light-dark(#1240e0,#7d9bff);--bad:#e5484d;--soft:#d97706}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.05;margin:0}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;line-height:1.1;margin:0}
 button,select,label.btn{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:var(--zone);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-input[type=number]{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+input[type=number],input[type=text],textarea{font:16px Inter,sans-serif;min-height:44px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 button:focus-visible,select:focus-visible,label.btn:focus-within,input:focus-visible{outline:3px solid var(--coi);outline-offset:2px}
 .pri{background:var(--co);border-color:var(--co);color:#fff}
 .wrap{max-width:1240px;margin:0 auto;padding:0 16px}
-header{background:var(--co);color:#fff;padding:16px 0 14px}
-header h1{font-size:clamp(24px,4vw,36px)}
-header p{margin:4px 0 0;opacity:.85;font-size:14px}
-.main{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;padding-top:18px;padding-bottom:24px}
-@media(max-width:860px){.main{grid-template-columns:minmax(0,1fr)}}
-.stage{background:#0a0d18;border-radius:10px;overflow:hidden;position:relative;min-height:200px}
-#cv{display:block;width:100%;height:auto}
-.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#c9d2ea;text-align:center;padding:20px}
-.empty[hidden]{display:none}
-.empty b{font:600 20px "Space Grotesk",sans-serif;color:#fff}
-#msg{background:var(--zone);border-left:4px solid var(--co);padding:10px 14px;margin:12px 0;font-size:15px;border-radius:0 8px 8px 0}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
-.chk input{width:22px;height:22px;accent-color:var(--co)}
 .small{font-size:13px;color:var(--mut)}
-aside h2{font-size:22px;margin-bottom:4px}
-.kpi{display:flex;gap:18px;align-items:baseline;margin:8px 0 6px;flex-wrap:wrap}
-.kpi strong{font:600 44px "Space Grotesk",sans-serif;line-height:1}
-#geo{font-size:13px;color:var(--mut);margin:0 0 12px}
-#geo .warn{color:var(--soft);font-weight:600}
-.rows{border-top:1px solid var(--line)}
-.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:4px 14px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
-.row .n{font-weight:600}
-.row .d{font-size:13px;color:var(--mut);grid-column:1}
-.row .live{font:500 15px "Space Grotesk",sans-serif;color:var(--mut);grid-row:1/3;grid-column:2;text-align:end}
-.row .st{font:600 26px "Space Grotesk",sans-serif;grid-row:1/3;grid-column:3;text-align:end;min-width:4.2em}
-.row .st small{display:block;font:500 12px Inter,sans-serif;color:var(--mut)}
-.ok{color:var(--coi)}.out{color:var(--bad)}.sok{color:var(--mut)}.sout{color:var(--soft)}
-#ch{width:100%;height:120px;display:block;background:var(--zone);border-radius:8px;margin-top:14px}
-#rep{white-space:pre-wrap;font-size:13px;background:var(--zone);padding:10px;border-radius:8px;display:none}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 #gate{position:fixed;inset:0;z-index:9;background:var(--co);color:#fff;display:flex;align-items:center;justify-content:center;padding:20px}
 #gate[hidden]{display:none}
 #gate form{display:grid;gap:12px;width:min(100%,360px)}
-#gate input{font:16px Inter,sans-serif;min-height:48px;padding:0 14px;border-radius:8px;border:0}
+#gate input{min-height:48px;border:0}
 #gate button{background:#fff;color:var(--co);border:0;justify-content:center;font-weight:600}
 #gate p{margin:0;min-height:1.4em}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 <div id="gate"><form id="gf"><h1>Bike fit live</h1><input id="gp" type="password" autocomplete="current-password" placeholder="Password" aria-label="Password"><button type="submit">Entra</button><p id="ge"></p></form></div>
 
-<header><div class="wrap"><h1>Bike fit live</h1><p>v1.4 · fotocamera in diretta · riconoscimento automatico con stabilizzazione</p></div></header>
+<style>
+header{background:var(--co);color:#fff;padding:14px 0 0}
+header .top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+header h1{font-size:clamp(22px,3.6vw,32px)}
+header p{margin:2px 0 0;opacity:.85;font-size:14px}
+nav{display:flex;gap:4px;overflow-x:auto;margin-top:12px}
+nav button{background:transparent;border:0;border-radius:8px 8px 0 0;color:#fff;opacity:.8;flex:none;padding:0 14px}
+nav button.on{background:var(--bg);color:var(--ink);opacity:1}
+nav b{font:600 13px "Space Grotesk",sans-serif;margin-right:4px;opacity:.7}
+</style>
+<header><div class="wrap">
+  <div class="top"><div><h1>Bike fit live</h1><p>v1.5 · visita di messa in sella</p></div><span class="small" style="color:#fff;opacity:.85" id="who"></span></div>
+  <nav id="nav"></nav>
+</div></header>
 
-<div class="wrap main">
+<style>
+.step{padding:22px 0 30px}
+.step[hidden]{display:none}
+.step h2{font-size:clamp(22px,3.4vw,30px);margin-bottom:6px}
+.step>.wrap>p.lead{margin:0 0 16px;color:var(--mut);max-width:70ch}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:12px 16px;margin-bottom:22px}
+.fgrid label{display:grid;gap:5px;font-size:14px;font-weight:500}
+.fgrid select{width:100%}
+h3.sec{font-size:19px;margin:6px 0 10px;color:var(--coi)}
+.navnext{display:flex;justify-content:space-between;gap:8px;margin-top:10px;flex-wrap:wrap}
+.bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:6px 24px;margin-bottom:22px}
+.band{display:grid;grid-template-columns:minmax(0,1fr) 80px 80px;gap:8px;align-items:center;padding:4px 0;border-bottom:1px solid var(--line);font-size:14px}
+.band small{display:block;color:var(--mut);font-size:12px}
+</style>
+
+<section class="step" id="st0"><div class="wrap">
+  <h2>1 · Ciclista</h2>
+  <p class="lead">Dati della persona, misure del corpo e fastidi attuali. Bastano quelli che hai: i campi vuoti vengono ignorati. Tutto resta salvato su questo dispositivo.</p>
+  <h3 class="sec">Anagrafica e obiettivo</h3><div class="fgrid" id="fRider1"></div>
+  <h3 class="sec">Misure del corpo</h3><div class="fgrid" id="fRider2"></div>
+  <h3 class="sec">Fastidi (scala 0–10)</h3><div class="fgrid" id="fQ"></div>
+  <h3 class="sec">Fasce di riferimento degli angoli</h3>
+  <p class="small">Calcolate da uso e flessibilità con "Fasce predefinite"; puoi correggerle a mano.</p>
+  <div class="bar" style="margin-bottom:10px"><button id="bDef">Fasce predefinite</button></div>
+  <div class="bands" id="bands"></div>
+  <div class="navnext"><button id="bNew">Nuova visita (azzera tutto)</button><button class="pri" data-go="1">Avanti: bici</button></div>
+</div></section>
+
+<section class="step" id="st1" hidden><div class="wrap">
+  <h2>2 · Bici</h2>
+  <p class="lead">Misure attuali prese col metro. L'altezza sella va misurata dal centro del movimento centrale al punto BRP della sella, cioè dove la sella è larga 7 cm: è la stessa convenzione dei report biomeccanici e serve da scala per la calibrazione.</p>
+  <div class="fgrid" id="fBike"></div>
+  <div class="navnext"><button data-go="0">Indietro</button><button class="pri" data-go="2">Avanti: calibrazione</button></div>
+</div></section>
+
+<section class="step" id="st2" hidden><div class="wrap">
+  <h2>3 · Calibrazione (bici senza ciclista)</h2>
+  <p class="lead">Telefono sul treppiede nella posizione della vista laterale, in orizzontale e in bolla (attiva la Livella nelle impostazioni della Fotocamera). Usa la stessa sorgente del test: se analizzerai dal vivo, calibra dal vivo; se analizzerai un video, fai partire il video con la bici vuota per qualche secondo. Cattura un fotogramma e tocca: centro del movimento centrale, punto BRP della sella, incrocio manubrio–attacco.</p>
+  <div class="slot"></div>
+  <div class="navnext"><button data-go="1">Indietro</button><button class="pri" data-go="3">Avanti: vista laterale</button></div>
+</div></section>
+
+<section class="step" id="st3" hidden><div class="wrap">
+  <h2>4 · Vista laterale</h2>
+  <p class="lead">Senza spostare il treppiede: il ciclista sale e pedala al ritmo abituale. Dopo 1–2 minuti premi Azzera statistiche e analizza 30–60 secondi.</p>
+  <div class="slot"></div>
+  <div class="navnext"><button data-go="2">Indietro</button><button class="pri" data-go="4">Avanti: vista frontale</button></div>
+</div></section>
+
+<section class="step" id="st4" hidden><div class="wrap">
+  <h2>5 · Vista frontale</h2>
+  <p class="lead">Telefono davanti alla bici, centrato sull'asse, all'altezza delle ginocchia o un po' più in basso, a 2–3 m. Si valutano traiettoria delle ginocchia, oscillazione del bacino e simmetria. Un bollino al centro di ogni rotula aiuta molto.</p>
+  <div class="slot"></div>
+  <div class="navnext"><button data-go="3">Indietro</button><button class="pri" data-go="5">Avanti: report</button></div>
+</div></section>
+
+<style>
+.ana{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px}
+@media(max-width:860px){.ana{grid-template-columns:minmax(0,1fr)}}
+.stage{background:#0a0d18;border-radius:10px;overflow:hidden;position:relative;min-height:200px}
+#cv{display:block;width:100%;height:auto;touch-action:manipulation}
+.empty{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#c9d2ea;text-align:center;padding:20px}
+.empty[hidden]{display:none}
+.empty b{font:600 20px "Space Grotesk",sans-serif;color:#fff}
+#msg{background:var(--zone);border-left:4px solid var(--co);padding:10px 14px;margin:12px 0;font-size:15px;border-radius:0 8px 8px 0}
+.chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--co)}
+.ana aside h3{font-size:21px;margin-bottom:4px}
+.kpi{display:flex;gap:18px;align-items:baseline;margin:6px 0;flex-wrap:wrap}
+.kpi strong{font:600 44px "Space Grotesk",sans-serif;line-height:1}
+.geo{font-size:13px;color:var(--mut);margin:0 0 10px}
+.warn{color:var(--soft);font-weight:600}
+.rows{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:2px 14px;align-items:center;padding:9px 0;border-bottom:1px solid var(--line)}
+.row .n{font-weight:600}
+.row .d{font-size:13px;color:var(--mut);grid-column:1}
+.row .live{font:500 15px "Space Grotesk",sans-serif;color:var(--mut);grid-row:1/3;grid-column:2;text-align:end}
+.row .st{font:600 24px "Space Grotesk",sans-serif;grid-row:1/3;grid-column:3;text-align:end;min-width:4.2em}
+.row .st small{display:block;font:500 12px Inter,sans-serif;color:var(--mut)}
+.ok{color:var(--coi)}.out{color:var(--bad)}.sok{color:var(--mut)}.sout{color:var(--soft)}
+#ch{width:100%;height:110px;display:block;background:var(--zone);border-radius:8px;margin:12px 0}
+.calres{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:15px;margin:10px 0}
+.calres b{font:600 18px "Space Grotesk",sans-serif;text-align:end}
+.pts{margin:8px 0;padding-left:20px}
+.pts li.done{color:var(--coi)}
+</style>
+<div id="anaHome" hidden>
+<div class="ana" id="ana">
 <section>
-  <div class="stage">
-    <canvas id="cv" width="1280" height="720"></canvas>
-    <div class="empty" id="empty"><b>Avvia la fotocamera</b><span>telefono in orizzontale, parallelo alla bici, a 2–3 m</span></div>
-  </div>
+  <div class="stage"><canvas id="cv" width="1280" height="720"></canvas>
+    <div class="empty" id="empty"><b>Scegli una sorgente</b><span>Fotocamera dal vivo, un video registrato oppure la demo</span></div></div>
   <div id="msg">Caricamento del modello di riconoscimento… (serve internet, circa 10 MB)</div>
   <div class="bar">
     <button id="bCam" class="pri" disabled>Fotocamera</button>
     <button id="bFlip" disabled>Cambia fotocamera</button>
     <button id="bDemo">Demo</button>
     <label class="btn">Video da file<input id="file" type="file" accept="video/*" hidden></label>
-    <button id="bRun">Pausa analisi</button>
-    <select id="side" aria-label="Lato"><option value="auto">Lato: automatico</option><option value="L">Lato sinistro</option><option value="R">Lato destro</option></select>
+    <button id="bRun">Pausa</button>
+    <select id="side" aria-label="Lato analizzato"><option value="auto">Lato: automatico</option><option value="L">Lato sinistro</option><option value="R">Lato destro</option></select>
     <label class="chk"><input id="stab" type="checkbox" checked> Stabilizzazione</label>
   </div>
-  <p class="small">Il cerchio tratteggiato è la traiettoria del pedale stimata dall'app: serve a stabilizzare il piede, a calcolare la cadenza e a controllare che il telefono sia parallelo alla bici. Togli la spunta a Stabilizzazione per vedere i punti grezzi del modello.</p>
 </section>
-
 <aside>
-  <h2>Angoli</h2>
-  <div class="kpi"><div><strong id="cad">—</strong> <span class="small">rpm</span></div><div class="small" id="nfr">0 fotogrammi analizzati</div><div class="small" id="fps"></div></div>
-  <p id="geo">Traiettoria del pedale: in attesa di qualche giro…</p>
-  <div class="rows" id="rows"></div>
-  <canvas id="ch"></canvas>
-  <p class="small">Angolo del ginocchio negli ultimi 6 s · la fascia evidenziata è quella dell'estensione impostata nel profilo</p>
-  <div class="bar"><button id="bReset">Azzera statistiche</button><button id="bCopy">Copia report</button></div>
-  <pre id="rep"></pre>
-  <p class="small">In blu/rosso le fasce più consolidate; in grigio/arancio quelle indicative (anca, caviglia), che dipendono molto dal singolo ciclista.</p>
+  <div id="pCal">
+    <h3>Punti di calibrazione</h3>
+    <ol class="pts" id="ptsList"></ol>
+    <div class="bar"><button id="bFreeze" class="pri">Cattura fotogramma</button><button id="bUnfreeze">Torna al video</button><button id="bRepick">Ricomincia punti</button><button id="bDemoPts" hidden>Punti demo automatici</button></div>
+    <p class="small">Dopo aver posato i tre punti puoi toccarne uno vicino per spostarlo. Scala: altezza sella BB→BRP inserita nella scheda Bici (<span id="calA">—</span> mm).</p>
+    <div id="calOut"></div>
+  </div>
+  <div id="pSide">
+    <h3>Angoli</h3>
+    <div class="kpi"><div><strong id="cad">—</strong> <span class="small">rpm</span></div><div class="small" id="nfr"></div><div class="small fps"></div></div>
+    <p class="geo" id="geo"></p>
+    <div class="rows" id="rows"></div>
+    <canvas id="ch"></canvas>
+    <div class="bar"><button class="bReset">Azzera statistiche</button></div>
+  </div>
+  <div id="pFront">
+    <h3>Vista frontale</h3>
+    <div class="kpi"><div class="small" id="nfrF"></div><div class="small fps"></div></div>
+    <p class="geo">Positivo = ginocchio verso il telaio. Sx e dx sono quelli del ciclista. Valori indicativi.</p>
+    <div class="rows" id="rowsF"></div>
+    <div class="bar" style="margin-top:12px"><button class="bReset">Azzera statistiche</button></div>
+  </div>
 </aside>
+</div>
 </div>
 
 <style>
-.prof{border-top:1px solid var(--line);padding:24px 0 30px}
-.prof h2{font-size:clamp(22px,3.5vw,30px);margin-bottom:6px}
-.pgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin:14px 0 18px}
-.pgrid label{display:grid;gap:6px;font-size:14px;font-weight:500}
-.pgrid select{width:100%}
-.bands{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:8px 24px}
-.band{display:grid;grid-template-columns:minmax(0,1fr) 84px 84px;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}
-.band span small{display:block;color:var(--mut);font-size:12px}
+#rep h3{font-size:20px;margin:22px 0 8px;color:var(--coi)}
+.rtab{width:100%;border-collapse:collapse;font-size:15px}
+.rtab td,.rtab th{padding:7px 8px;border-bottom:1px solid var(--line);text-align:start;vertical-align:top}
+.rtab th{font-size:13px;color:var(--mut);font-weight:500}
+.rtab td.v{font:600 16px "Space Grotesk",sans-serif;white-space:nowrap}
+.recs{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.recs li{background:var(--zone);border-left:4px solid var(--co);padding:10px 14px;border-radius:0 8px 8px 0}
+.recs li.p2{border-color:var(--soft)}
+.recs li b{display:block}
+.scroll{overflow-x:auto}
+@media print{header,nav,.navnext,.noprint,#gate{display:none!important}.step{padding:0}.step[hidden]{display:none}body{background:#fff;color:#000}.recs li{break-inside:avoid}}
 </style>
-<section class="prof"><div class="wrap">
-  <h2>Profilo del ciclista e fasce</h2>
-  <p class="small">Le fasce si salvano su questo dispositivo. "Fasce predefinite" le ricalcola in base a uso e flessibilità; poi puoi correggerle a mano.</p>
-  <div class="pgrid">
-    <label>Lunghezza pedivella (mm)<input id="crank" type="number" min="150" max="185" step="0.5" value="172.5"></label>
-    <label>Uso della bici<select id="uso"><option value="strada">Strada</option><option value="endurance">Endurance / gravel</option><option value="aggressivo">Aggressiva / aero</option></select></label>
-    <label>Flessibilità<select id="flex"><option value="bassa">Bassa</option><option value="media" selected>Media</option><option value="alta">Alta</option></select></label>
-    <label>&nbsp;<button id="bDef">Fasce predefinite</button></label>
+<section class="step" id="st5" hidden><div class="wrap">
+  <h2>6 · Report</h2>
+  <div class="bar noprint" style="margin:8px 0 6px">
+    <input type="text" id="sesLabel" placeholder="Nome sessione, es. Prima delle modifiche" style="max-width:340px">
+    <button class="pri" id="bSave">Salva sessione</button>
+    <select id="cmp" aria-label="Confronta con"><option value="">Confronta con… (nessuna)</option></select>
+    <button id="bPrint">Stampa / PDF</button><button id="bCopy">Copia testo</button>
   </div>
-  <div class="bands" id="bands"></div>
-</div></section>
-
-<style>
-.help{background:var(--zone);padding:26px 0 34px}
-.help h2{font-size:clamp(22px,3.5vw,30px);margin-bottom:14px}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:24px}
-.cols h3{font-size:18px;margin-bottom:8px;color:var(--coi)}
-.cols ol,.cols ul{margin:0;padding-left:20px}
-</style>
-<section class="help"><div class="wrap">
-  <h2>Come fare la ripresa</h2>
-  <div class="cols">
-    <div><h3>Telefono</h3><ul>
-      <li>In orizzontale, 1080p a 60 fps (Impostazioni › Fotocamera › Registra video)</li>
-      <li>Su treppiede, a 2–3 m, con il retro parallelo alla bici: allinealo a una linea del pavimento</li>
-      <li>Altezza tra movimento centrale e sella; obiettivo principale, mai 0,5×</li></ul></div>
-    <div><h3>Ciclista e luce</h3><ul>
-      <li>Molta luce, soprattutto su gambe e pedali</li>
-      <li>Pantaloncini aderenti; scarpe o calze che contrastino con il telaio</li>
-      <li>Sfondo uniforme, nessun'altra persona nell'inquadratura</li></ul></div>
-    <div><h3>Misura</h3><ol>
-      <li>Imposta la pedivella nel profilo</li>
-      <li>Pedala 1–2 minuti, poi premi Azzera statistiche</li>
-      <li>Analizza 30–60 s e controlla che la riga "Traiettoria del pedale" non segnali il telefono ruotato</li>
-      <li>Dopo ogni regolazione, azzera e ripeti</li></ol></div>
-  </div>
+  <p class="small noprint" id="saveMsg"></p>
+  <div id="rep"></div>
+  <pre id="repTxt" class="noprint" style="white-space:pre-wrap;font-size:13px;background:var(--zone);padding:10px;border-radius:8px;display:none"></pre>
+  <div class="navnext"><button data-go="4">Indietro</button><button data-go="0">Torna all'inizio</button></div>
 </div></section>
 
 <script type="module">
-const VER='v1.4';
+const VER='v1.5';
 const $=i=>document.getElementById(i);
 const msg=t=>{$('msg').textContent=t};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-/* accesso con password (protezione leggera contro i curiosi) */
+/* ---------- accesso ---------- */
 const GH='5b90f87dfc5290b25d4eccedae1b9aa1406d00f2201bcb0082c39c6fda2b39fc';
 const sha=async t=>[...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)))].map(b=>b.toString(16).padStart(2,'0')).join('');
 try{if(localStorage.getItem('bf_ok')===GH)$('gate').hidden=true}catch(e){}
-$('gf').addEventListener('submit',async e=>{e.preventDefault();
-  if(await sha($('gp').value)===GH){try{localStorage.setItem('bf_ok',GH)}catch(_){}$('gate').hidden=true}else $('ge').textContent='Password errata'});
+$('gf').addEventListener('submit',async e=>{e.preventDefault();if(await sha($('gp').value)===GH){try{localStorage.setItem('bf_ok',GH)}catch(_){}$('gate').hidden=true}else $('ge').textContent='Password errata'});
 
-const cv=$('cv'),ctx=cv.getContext('2d');
-const ch=$('ch'),cx=ch.getContext('2d');
-const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');
-const J=['spalla','gomito','polso','anca','ginocchio','caviglia','piede'];
-const IDX={L:[11,13,15,23,25,27,31],R:[12,14,16,24,26,28,32]};
-const LOWER=new Set(['ginocchio','caviglia','piede']);
-let lm=null,W=1280,H=720,stream=null,facing='environment',srcType=null,analyzing=true,side='L',pts={},hist=[],clock=0,lastT=-1,lastTs=0,lastPanel=0,frames=0,fpsT=performance.now();
-
-/* ---------- profilo e fasce ---------- */
+/* ---------- dati della visita ---------- */
 const ROWS=[
  {id:'kext',n:'Ginocchio · estensione',d:'Punto morto inferiore (P95)',k:'knee',q:95},
  {id:'kflex',n:'Ginocchio · flessione',d:'Punto morto superiore (P5)',k:'knee',q:5},
@@ -168,196 +222,353 @@ const ROWS=[
  {id:'torso',n:'Busto',d:'Inclinazione sull’orizzontale (mediana)',k:'torso',q:50},
  {id:'shoulder',n:'Spalla',d:'Busto–braccio (mediana)',k:'shoulder',q:50},
  {id:'elbow',n:'Gomito',d:'Mediana',k:'elbow',q:50},
- {id:'ankle',n:'Caviglia · escursione',d:'Ampiezza P5–P95 · indicativa',k:'ankle',q:'range',soft:true}
-];
-function bandsFor(uso,flex){
-  const hip={strada:[45,60],endurance:[50,65],aggressivo:[40,55]}[uso],torso={strada:[35,45],endurance:[40,55],aggressivo:[25,40]}[uso];
+ {id:'ankle',n:'Caviglia · escursione',d:'Ampiezza P5–P95 · indicativa',k:'ankle',q:'range',soft:true}];
+function bandsFor(uso,flex){const hip={strada:[45,60],endurance:[50,65],aggressivo:[40,55]}[uso]||[45,60],torso={strada:[35,45],endurance:[40,55],aggressivo:[25,40]}[uso]||[35,45];
   const f=flex==='bassa'?5:flex==='alta'?-5:0;
-  return{kext:[140,150],kflex:[65,80],hip:[hip[0]+f,hip[1]+f],torso:[torso[0]+f,torso[1]+f],shoulder:[80,100],elbow:[150,165],ankle:[15,30]};
-}
-let prof={crank:172.5,uso:'strada',flex:'media',bands:bandsFor('strada','media')};
-try{const s=JSON.parse(localStorage.getItem('bf_profile_v1')||'null');if(s&&s.bands)prof={...prof,...s,bands:{...prof.bands,...s.bands}}}catch(e){}
-const saveProf=()=>{try{localStorage.setItem('bf_profile_v1',JSON.stringify(prof))}catch(e){}};
-$('bands').innerHTML=ROWS.map(r=>`<div class="band"><span>${r.n}<small>${r.d}</small></span><input type="number" id="bmin_${r.id}" aria-label="${r.n} minimo" step="1"><input type="number" id="bmax_${r.id}" aria-label="${r.n} massimo" step="1"></div>`).join('');
-function profToUI(){$('crank').value=prof.crank;$('uso').value=prof.uso;$('flex').value=prof.flex;for(const r of ROWS){$('bmin_'+r.id).value=prof.bands[r.id][0];$('bmax_'+r.id).value=prof.bands[r.id][1]}}
-function uiToProf(){const c=parseFloat($('crank').value);if(c>100&&c<250)prof.crank=c;prof.uso=$('uso').value;prof.flex=$('flex').value;
-  for(const r of ROWS){const a=parseFloat($('bmin_'+r.id).value),b=parseFloat($('bmax_'+r.id).value);if(!isNaN(a)&&!isNaN(b))prof.bands[r.id]=[Math.min(a,b),Math.max(a,b)]}saveProf();panel()}
-profToUI();
-document.querySelector('.prof').addEventListener('change',e=>{if(e.target.id!=='bDef')uiToProf()});
-$('bDef').addEventListener('click',()=>{prof.uso=$('uso').value;prof.flex=$('flex').value;prof.bands=bandsFor(prof.uso,prof.flex);profToUI();saveProf();panel()});
+  return{kext:[140,150],kflex:[65,80],hip:[hip[0]+f,hip[1]+f],torso:[torso[0]+f,torso[1]+f],shoulder:[80,100],elbow:[150,170],ankle:[15,30]}}
+const RIDER1=[['nome','Nome','text'],['disciplina','Uso della bici','sel',[['strada','Strada'],['endurance','Endurance / gravel'],['aggressivo','Aggressiva / aero']]],['obiettivo','Obiettivo posizione','text','es. Granfondo'],['flex','Flessibilità','sel',[['bassa','Bassa'],['media','Media'],['alta','Alta']]],['sacrale','Angolo sacrale (°)','num']];
+const RIDER2=[['altezza','Altezza (mm)'],['peso','Peso (kg)'],['cavallo','Cavallo (mm)'],['femore','Femore (mm)'],['tibia','Tibia (mm)'],['busto','Busto (mm)'],['braccio','Braccio (mm)'],['avambraccio','Avambraccio (mm)'],['spalle','Larghezza spalle (mm)']].map(a=>[...a,'num']);
+const QZ=[['collo','Collo / cervicale'],['spalle','Spalle'],['mani','Mani / polsi'],['lombare','Schiena lombare'],['seduta','Zona di seduta'],['ginAnt','Ginocchio · davanti'],['ginPost','Ginocchio · dietro'],['ginLat','Ginocchio · lato interno/esterno'],['piedi','Piedi (formicolio, dolore)']];
+const BIKE=[['modello','Bici','text'],['crank','Pedivella montata (mm)','num'],['a','Altezza sella BB→BRP (mm)','num'],['b','Arretramento sella (mm)','num'],['d','Distanza sella–manubrio (mm)','num'],['c','Dislivello sella–manubrio (mm)','num'],['stem','Attacco manubrio (mm)','num'],['stemAng','Angolo attacco (°)','num'],['bar','Larghezza manubrio (mm)','num'],['sta','Angolo tubo sella (°)','num'],['sella','Sella','text'],['scarpe','Scarpe e tacchette','text']];
+const fresh=()=>({rider:{disciplina:'strada',flex:'media'},q:{},bike:{crank:172.5},bands:bandsFor('strada','media'),calib:null});
+let V=fresh();
+try{const s=JSON.parse(localStorage.getItem('bf_visit_v1')||'null');if(s&&s.rider)V={...fresh(),...s,bands:{...fresh().bands,...(s.bands||{})}}
+  else{const p=JSON.parse(localStorage.getItem('bf_profile_v1')||'null');if(p){V.bike.crank=p.crank||172.5;V.rider.disciplina=p.uso||'strada';V.rider.flex=p.flex||'media';if(p.bands)V.bands={...V.bands,...p.bands}}}}catch(e){}
+const save=()=>{try{localStorage.setItem('bf_visit_v1',JSON.stringify(V))}catch(e){}};
+const num=v=>{const x=parseFloat(String(v??'').replace(',','.'));return isNaN(x)?null:x};
+
+function field(obj,[k,l,t,o]){const id=`f_${obj}_${k}`;
+  if(t==='sel')return`<label>${l}<select id="${id}" data-o="${obj}" data-k="${k}">${o.map(([v,n])=>`<option value="${v}">${n}</option>`).join('')}</select></label>`;
+  return`<label>${l}<input id="${id}" data-o="${obj}" data-k="${k}" type="${t==='num'?'number':'text'}" ${t==='num'?'step="any" inputmode="decimal"':''} ${o?`placeholder="${o}"`:''}></label>`}
+$('fRider1').innerHTML=RIDER1.map(f=>field('rider',f)).join('');
+$('fRider2').innerHTML=RIDER2.map(f=>field('rider',f)).join('');
+$('fBike').innerHTML=BIKE.map(f=>field('bike',f)).join('');
+$('fQ').innerHTML=QZ.map(([k,l])=>`<label>${l}<select id="f_q_${k}" data-o="q" data-k="${k}">${Array.from({length:11},(_,i)=>`<option value="${i}">${i}</option>`).join('')}</select></label>`).join('');
+$('bands').innerHTML=ROWS.map(r=>`<div class="band"><span>${r.n}<small>${r.d}</small></span><input type="number" id="bmin_${r.id}" aria-label="${r.n} minimo"><input type="number" id="bmax_${r.id}" aria-label="${r.n} massimo"></div>`).join('');
+function toUI(){document.querySelectorAll('[data-o]').forEach(e=>{const v=V[e.dataset.o][e.dataset.k];e.value=v??(e.tagName==='SELECT'&&e.dataset.o==='q'?'0':'')});
+  for(const r of ROWS){$('bmin_'+r.id).value=V.bands[r.id][0];$('bmax_'+r.id).value=V.bands[r.id][1]}
+  $('who').textContent=V.rider.nome?`Visita: ${V.rider.nome}`:'';$('calA').textContent=num(V.bike.a)??'—'}
+toUI();
+const onField=e=>{const t=e.target;
+  if(t.dataset&&t.dataset.o){const v=t.type==='number'?num(t.value):t.value;V[t.dataset.o][t.dataset.k]=t.dataset.o==='q'?+t.value:v;save();toUI();panels()}
+  else if(t.id&&t.id.startsWith('bm')){for(const r of ROWS){const a=num($('bmin_'+r.id).value),b=num($('bmax_'+r.id).value);if(a!==null&&b!==null)V.bands[r.id]=[Math.min(a,b),Math.max(a,b)]}save();panels()}};
+document.addEventListener('change',onField);document.addEventListener('input',e=>{if(e.target.tagName==='INPUT')onField(e)});
+$('bDef').addEventListener('click',()=>{V.bands=bandsFor(V.rider.disciplina,V.rider.flex);save();toUI();panels()});
+$('bNew').addEventListener('click',()=>{if($('bNew').dataset.ok!=='1'){$('bNew').dataset.ok='1';$('bNew').textContent='Tocca di nuovo per confermare';setTimeout(()=>{$('bNew').dataset.ok='';$('bNew').textContent='Nuova visita (azzera tutto)'},4000);return}
+  V=fresh();save();toUI();resetSide();resetFront();$('bNew').dataset.ok='';$('bNew').textContent='Nuova visita (azzera tutto)'});
+
+/* ---------- passi ---------- */
+const STEPS=['Ciclista','Bici','Calibrazione','Laterale','Frontale','Report'];
+$('nav').innerHTML=STEPS.map((s,i)=>`<button data-go="${i}"><b>${i+1}</b>${s}</button>`).join('');
+let step=0,mode=null;
+function go(i){step=i;STEPS.forEach((_,j)=>{$('st'+j).hidden=j!==i});document.querySelectorAll('nav button').forEach((b,j)=>b.classList.toggle('on',j===i));document.querySelector('nav button.on')?.scrollIntoView({block:'nearest',inline:'center'});
+  const slot=$('st'+i).querySelector('.slot');if(slot)slot.appendChild($('ana'));else $('anaHome').appendChild($('ana'));
+  mode=[null,null,'calib','side','front',null][i];
+  $('pCal').hidden=mode!=='calib';$('pSide').hidden=mode!=='side';$('pFront').hidden=mode!=='front';
+  $('side').hidden=mode!=='side';$('stab').parentElement.hidden=mode==='calib';$('bRun').hidden=mode==='calib';
+  if(mode==='calib')calPanel();if(i===5)report();
+  try{localStorage.setItem('bf_step',i)}catch(e){}window.scrollTo(0,0)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(+b.dataset.go)});
 
 /* ---------- modello ---------- */
-(async()=>{try{
-  const {PoseLandmarker,FilesetResolver}=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
+let lm=null;
+(async()=>{try{const {PoseLandmarker,FilesetResolver}=await import("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14");
   const vision=await FilesetResolver.forVisionTasks("https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/wasm");
   const opts=d=>({baseOptions:{modelAssetPath:"https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_full/float16/1/pose_landmarker_full.task",delegate:d},runningMode:"VIDEO",numPoses:1,minPoseDetectionConfidence:.5,minTrackingConfidence:.5});
   try{lm=await PoseLandmarker.createFromOptions(vision,opts("GPU"))}catch(e){lm=await PoseLandmarker.createFromOptions(vision,opts("CPU"))}
-  if(srcType!=='demo')msg('Modello pronto. Premi Fotocamera oppure carica un video.');$('bCam').disabled=false;$('bFlip').disabled=false;
-}catch(e){msg('Non riesco a caricare il modello: controlla la connessione internet. La Demo funziona comunque. ('+e.message+')')}})();
+  if(srcType!=='demo')msg('Modello pronto. Scegli Fotocamera, Video da file o Demo.');$('bCam').disabled=false;$('bFlip').disabled=false;
+}catch(e){msg('Non riesco a caricare il modello: controlla la connessione. La Demo funziona comunque. ('+e.message+')')}})();
 
-/* ---------- geometria ---------- */
+/* ---------- geometria e filtri ---------- */
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
 const med=a=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y);return s[s.length>>1]};
+const pct=(a,q)=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y);const i=(s.length-1)*q/100,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
+const mean=a=>a.reduce((s,x)=>s+x,0)/(a.length||1);
 const ang=(a,b,c)=>{const ux=a.x-b.x,uy=a.y-b.y,vx=c.x-b.x,vy=c.y-b.y;const d=(ux*vx+uy*vy)/(Math.hypot(ux,uy)*Math.hypot(vx,vy));return Math.acos(Math.max(-1,Math.min(1,d)))*180/Math.PI};
-function ik2(h,a,l1,l2,ref){const dx=a.x-h.x,dy=a.y-h.y;let d=Math.hypot(dx,dy);if(!d)return ref;d=Math.min(Math.max(d,Math.abs(l1-l2)+.01),l1+l2-.01);
-  const A=(l1*l1-l2*l2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,l1*l1-A*A)),D=Math.hypot(dx,dy),mx=h.x+A*dx/D,my=h.y+A*dy/D;
+function ik2(h,a,l1,l2,ref){const dx=a.x-h.x,dy=a.y-h.y,D=Math.hypot(dx,dy);if(!D)return ref;const d=Math.min(Math.max(D,Math.abs(l1-l2)+.01),l1+l2-.01);
+  const A=(l1*l1-l2*l2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,l1*l1-A*A)),mx=h.x+A*dx/D,my=h.y+A*dy/D;
   const k1={x:mx+hh*dy/D,y:my-hh*dx/D},k2={x:mx-hh*dy/D,y:my+hh*dx/D};return dist(k1,ref)<dist(k2,ref)?k1:k2}
-function fitCircle(P){const n=P.length;let mx=0,my=0;for(const p of P){mx+=p.x;my+=p.y}mx/=n;my/=n;
-  let Suu=0,Svv=0,Suv=0,Suuu=0,Svvv=0,Suvv=0,Svuu=0;
+function fitCircle(P){const n=P.length;let mx=0,my=0;for(const p of P){mx+=p.x;my+=p.y}mx/=n;my/=n;let Suu=0,Svv=0,Suv=0,Suuu=0,Svvv=0,Suvv=0,Svuu=0;
   for(const p of P){const u=p.x-mx,v=p.y-my;Suu+=u*u;Svv+=v*v;Suv+=u*v;Suuu+=u*u*u;Svvv+=v*v*v;Suvv+=u*v*v;Svuu+=v*u*u}
-  const det=Suu*Svv-Suv*Suv;if(Math.abs(det)<1e-9)return null;
-  const b1=(Suuu+Suvv)/2,b2=(Svvv+Svuu)/2,uc=(b1*Svv-b2*Suv)/det,vc=(Suu*b2-Suv*b1)/det;
-  const r=Math.sqrt(uc*uc+vc*vc+(Suu+Svv)/n);
-  let rss=0;for(const p of P){const e=Math.hypot(p.x-mx-uc,p.y-my-vc)-r;rss+=e*e}
+  const det=Suu*Svv-Suv*Suv;if(Math.abs(det)<1e-9)return null;const b1=(Suuu+Suvv)/2,b2=(Svvv+Svuu)/2,uc=(b1*Svv-b2*Suv)/det,vc=(Suu*b2-Suv*b1)/det;
+  const r=Math.sqrt(uc*uc+vc*vc+(Suu+Svv)/n);let rss=0;for(const p of P){const e=Math.hypot(p.x-mx-uc,p.y-my-vc)-r;rss+=e*e}
   const tr=Suu+Svv,dt=Suu*Svv-Suv*Suv,disc=Math.sqrt(Math.max(0,tr*tr/4-dt)),l1=tr/2+disc,l2=tr/2-disc;
   return{cx:mx+uc,cy:my+vc,r,rms:Math.sqrt(rss/n),ratio:l1>0?Math.sqrt(Math.max(0,l2)/l1):0}}
-
-/* filtro One Euro: liscia di più quando il punto è lento, meno quando è veloce */
 class OE{constructor(mc,b){this.mc=mc;this.b=b;this.x=null;this.dx=0;this.t=0}
   a(c,dt){const r=2*Math.PI*c*dt;return r/(r+1)}
-  f(x,t){if(this.x===null){this.x=x;this.t=t;return x}const dt=Math.max(1e-3,t-this.t);this.t=t;
-    const dx=(x-this.x)/dt;this.dx+=this.a(1,dt)*(dx-this.dx);this.x+=this.a(this.mc+this.b*Math.abs(this.dx),dt)*(x-this.x);return this.x}}
-let F={},fb=[],lens={t:[],s:[],f:[]},L=null,circ=null,nIn=0,phase=0,lastAng=null;
-function resetTrack(){F={};fb=[];lens={t:[],s:[],f:[]};L=null;circ=null;nIn=0;phase=0;lastAng=null;pts={};hist=[]}
+  f(x,t){if(this.x===null){this.x=x;this.t=t;return x}const dt=Math.max(1e-3,t-this.t);this.t=t;const dx=(x-this.x)/dt;this.dx+=this.a(1,dt)*(dx-this.dx);this.x+=this.a(this.mc+this.b*Math.abs(this.dx),dt)*(x-this.x);return this.x}}
+const mkF=low=>low?{x:new OE(1.5,.01),y:new OE(1.5,.01)}:{x:new OE(1,.007),y:new OE(1,.007)};
 
-/* riceve i punti grezzi {k:{x,y,vis}} e produce i punti stabilizzati */
-function ingest(raw,t){
-  const stab=$('stab').checked,s={};let ok=true;
-  for(const k of J){const p=raw[k],lost=p.vis<.5;if(lost)ok=false;
-    if(!F[k])F[k]=LOWER.has(k)?{x:new OE(1.5,.01),y:new OE(1.5,.01)}:{x:new OE(1,.007),y:new OE(1,.007)};
-    const fx=F[k].x.f(p.x,t),fy=F[k].y.f(p.y,t);s[k]=stab?{x:fx,y:fy,lost}:{x:p.x,y:p.y,lost}}
-  if(!s.piede.lost){fb.push({x:s.piede.x,y:s.piede.y});if(fb.length>240)fb.shift()}
-  if(ok){lens.t.push(dist(s.anca,s.ginocchio));lens.s.push(dist(s.ginocchio,s.caviglia));lens.f.push(dist(s.caviglia,s.piede));for(const k in lens)if(lens[k].length>300)lens[k].shift()}
-  if(++nIn%15===0){
-    if(fb.length>=60){const c=fitCircle(fb);circ=c&&c.r>W*.015&&c.rms<.25*c.r?c:null}
-    if(lens.t.length>=60)L={t:med(lens.t),s:med(lens.s),f:med(lens.f)}}
-  if(stab){
-    if(circ){const p=s.piede,d=dist(p,{x:circ.cx,y:circ.cy});if(d>1){const pr={x:circ.cx+(p.x-circ.cx)*circ.r/d,y:circ.cy+(p.y-circ.cy)*circ.r/d};Object.assign(p,lerp(p,pr,.7))}}
-    if(L){const a=s.caviglia,f=s.piede,d=dist(a,f);if(d>1)Object.assign(a,lerp(a,{x:f.x+(a.x-f.x)*L.f/d,y:f.y+(a.y-f.y)*L.f/d},.6));
-      Object.assign(s.ginocchio,lerp(s.ginocchio,ik2(s.anca,s.caviglia,L.t,L.s,s.ginocchio),.8))}}
-  if(circ){const a=Math.atan2(s.piede.y-circ.cy,s.piede.x-circ.cx);if(lastAng!==null){let d=a-lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;phase+=d}lastAng=a}
-  pts=s;
-  if(analyzing&&ok){const a=angles();if(a){hist.push({t,a,ph:circ?phase:null});if(hist.length>5000)hist.shift()}}
-  return ok}
+/* ---------- stato comune ---------- */
+const cv=$('cv'),ctx=cv.getContext('2d'),ch=$('ch'),cx=ch.getContext('2d');
+const vid=document.createElement('video');vid.muted=true;vid.playsInline=true;vid.setAttribute('playsinline','');
+let W=1280,H=720,stream=null,facing='environment',srcType=null,running=true,clock=0,lastT=-1,lastTs=0,lastPanel=0,frames=0,fpsT=performance.now();
 
-/* ---------- angoli e statistiche ---------- */
-function angles(){const p=pts;if(J.some(k=>!p[k]))return null;
-  return{knee:ang(p.anca,p.ginocchio,p.caviglia),hip:ang(p.spalla,p.anca,p.ginocchio),
-    torso:Math.atan2(p.anca.y-p.spalla.y,Math.abs(p.spalla.x-p.anca.x))*180/Math.PI,
+/* ---------- analisi laterale ---------- */
+const J=['spalla','gomito','polso','anca','ginocchio','caviglia','piede'],LOW=new Set(['ginocchio','caviglia','piede']);
+const IDX={L:[11,13,15,23,25,27,31],R:[12,14,16,24,26,28,32]};
+let S;function resetSide(){S={F:{},fb:[],lens:{t:[],s:[],f:[]},L:null,circ:null,n:0,phase:0,lastAng:null,pts:{},hist:[],side:'L'}}resetSide();
+function angles(p){if(J.some(k=>!p[k]))return null;
+  return{knee:ang(p.anca,p.ginocchio,p.caviglia),hip:ang(p.spalla,p.anca,p.ginocchio),torso:Math.atan2(p.anca.y-p.spalla.y,Math.abs(p.spalla.x-p.anca.x))*180/Math.PI,
     shoulder:ang(p.anca,p.spalla,p.gomito),elbow:ang(p.spalla,p.gomito,p.polso),ankle:ang(p.ginocchio,p.caviglia,p.piede)}}
-const pct=(a,q)=>{if(!a.length)return NaN;const s=[...a].sort((x,y)=>x-y);const i=(s.length-1)*q/100,lo=Math.floor(i),hi=Math.ceil(i);return s[lo]+(s[hi]-s[lo])*(i-lo)};
-$('rows').innerHTML=ROWS.map((r,i)=>`<div class="row"><span class="n">${r.n}</span><span class="d" id="d${i}"></span><span class="live" id="l${i}">—</span><span class="st" id="s${i}">—</span></div>`).join('');
-function stats(){const cols={};for(const k of['knee','hip','torso','shoulder','elbow','ankle'])cols[k]=hist.map(h=>h.a[k]);
-  return ROWS.map(r=>{const a=cols[r.k];if(a.length<30)return null;const ref=prof.bands[r.id];
-    let v,txt;if(r.q==='range'){const lo=pct(a,5),hi=pct(a,95);v=hi-lo;txt=`${v.toFixed(0)}°`}else{v=pct(a,r.q);txt=`${v.toFixed(0)}°`}
+function ingestSide(raw,t){const stab=$('stab').checked,s={};let ok=true;
+  for(const k of J){const p=raw[k],lost=p.vis<.5;if(lost)ok=false;if(!S.F[k])S.F[k]=mkF(LOW.has(k));
+    const fx=S.F[k].x.f(p.x,t),fy=S.F[k].y.f(p.y,t);s[k]=stab?{x:fx,y:fy,lost}:{x:p.x,y:p.y,lost}}
+  if(!s.piede.lost){S.fb.push({x:s.piede.x,y:s.piede.y});if(S.fb.length>240)S.fb.shift()}
+  if(ok){S.lens.t.push(dist(s.anca,s.ginocchio));S.lens.s.push(dist(s.ginocchio,s.caviglia));S.lens.f.push(dist(s.caviglia,s.piede));for(const k in S.lens)if(S.lens[k].length>300)S.lens[k].shift()}
+  if(++S.n%15===0){if(S.fb.length>=60){const c=fitCircle(S.fb);S.circ=c&&c.r>W*.015&&c.rms<.25*c.r?c:null}if(S.lens.t.length>=60)S.L={t:med(S.lens.t),s:med(S.lens.s),f:med(S.lens.f)}}
+  if(stab){const c=S.circ,L=S.L;
+    if(c){const p=s.piede,d=dist(p,{x:c.cx,y:c.cy});if(d>1)Object.assign(p,lerp(p,{x:c.cx+(p.x-c.cx)*c.r/d,y:c.cy+(p.y-c.cy)*c.r/d},.7))}
+    if(L){const a=s.caviglia,f=s.piede,d=dist(a,f);if(d>1)Object.assign(a,lerp(a,{x:f.x+(a.x-f.x)*L.f/d,y:f.y+(a.y-f.y)*L.f/d},.6));Object.assign(s.ginocchio,lerp(s.ginocchio,ik2(s.anca,s.caviglia,L.t,L.s,s.ginocchio),.8))}}
+  if(S.circ){const a=Math.atan2(s.piede.y-S.circ.cy,s.piede.x-S.circ.cx);if(S.lastAng!==null){let d=a-S.lastAng;if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;S.phase+=d}S.lastAng=a}
+  S.pts=s;
+  if(running&&ok){const a=angles(s);if(a){const c=k=>({x:s[k].x,y:s[k].y});S.hist.push({t,a,ph:S.circ?S.phase:null,anca:c('anca'),gin:c('ginocchio'),cav:c('caviglia'),pie:c('piede'),pol:c('polso')});if(S.hist.length>5000)S.hist.shift()}}}
+function sideStats(){const H=S.hist,cols={};for(const k of['knee','hip','torso','shoulder','elbow','ankle'])cols[k]=H.map(h=>h.a[k]);
+  return ROWS.map(r=>{const a=cols[r.k];if(a.length<30)return null;const ref=V.bands[r.id];let v,extra='';
+    if(r.q==='range'){const lo=pct(a,5),hi=pct(a,95);v=hi-lo;extra=` · ${lo.toFixed(0)}–${hi.toFixed(0)}°`}else v=pct(a,r.q);
     let cls,tag;if(v<ref[0]){cls=r.soft?'sout':'out';tag='sotto'}else if(v>ref[1]){cls=r.soft?'sout':'out';tag='sopra'}else{cls=r.soft?'sok':'ok';tag='in fascia'}
-    if(r.q==='range')tag+=` · ${pct(a,5).toFixed(0)}–${pct(a,95).toFixed(0)}°`;
-    return{v,txt,cls,tag}})}
-function cadence(){const last=hist.filter(h=>h.t>clock-10);if(last.length<30)return null;const span=last[last.length-1].t-last[0].t;if(span<2)return null;
-  const ph=last.filter(h=>h.ph!==null);
-  if(ph.length>30){const sp=ph[ph.length-1].t-ph[0].t;if(sp>2)return Math.abs(ph[ph.length-1].ph-ph[0].ph)/(2*Math.PI)/sp*60}
-  const m=last.reduce((s,h)=>s+h.a.knee,0)/last.length;let st=0,c=0;
+    return{v,txt:`${v.toFixed(0)}°`,cls,tag:tag+extra,status:tag}})}
+function cadence(){const H=S.hist,last=H.filter(h=>h.t>clock-10);if(last.length<30)return null;
+  const ph=last.filter(h=>h.ph!==null);if(ph.length>30){const sp=ph[ph.length-1].t-ph[0].t;if(sp>2)return Math.abs(ph[ph.length-1].ph-ph[0].ph)/(2*Math.PI)/sp*60}
+  const span=last[last.length-1].t-last[0].t;if(span<2)return null;const m=mean(last.map(h=>h.a.knee));let st=0,c=0;
   for(const h of last){if(st<=0&&h.a.knee>m+3){if(st<0)c++;st=1}else if(st>=0&&h.a.knee<m-3)st=-1}return c/span*60}
-function geoText(){if(!circ)return'Traiettoria del pedale: in attesa di qualche giro…';
-  const pc=Math.round(circ.ratio*100),mmpx=prof.crank/circ.r;
-  let t=pc>=88?`Telefono parallelo alla bici: ok (cerchio ${pc}%)`:`<span class="warn">Telefono probabilmente ruotato: il cerchio del pedale appare schiacciato al ${pc}%. Gli angoli possono essere falsati di qualche grado.</span>`;
-  if(L)t+=` · coscia ≈ ${(L.t*mmpx/10).toFixed(0)} cm · tibia ≈ ${(L.s*mmpx/10).toFixed(0)} cm (stima dalla pedivella di ${prof.crank} mm)`;return t}
-function panel(){const a=angles(),s=stats();
-  ROWS.forEach((r,i)=>{const ref=prof.bands[r.id];$('d'+i).textContent=`${r.d} · rif. ${ref[0]}–${ref[1]}°`;
-    $('l'+i).textContent=a&&r.q!=='range'?`${a[r.k].toFixed(0)}° ora`:a?`${a.ankle.toFixed(0)}° ora`:'—';
-    const e=$('s'+i),x=s[i];e.className='st '+(x?x.cls:'');e.innerHTML=x?`${x.txt}<small>${x.tag}</small>`:'—'});
-  const c=cadence();$('cad').textContent=c?c.toFixed(0):'—';$('nfr').textContent=`${hist.length} fotogrammi analizzati`;$('geo').innerHTML=geoText();chart()}
+
+/* ---------- calibrazione ---------- */
+let fz=null,pick=0;const CP=[['bb','Centro del movimento centrale (bullone della pedivella)'],['brp','Punto BRP della sella (larghezza 7 cm)'],['hb','Incrocio manubrio–attacco (fianco del morsetto)']];
+function calPts(){const c=V.calib;if(!c||c.W!==W||c.H!==H)return null;const o={};for(const[k]of CP){if(!c[k])return null;o[k]={x:c[k].x*W,y:c[k].y*H}}return o}
+function calMeasures(){const c=V.calib,a=num(V.bike.a);if(!c||!c.bb||!c.brp||!c.hb||!a)return null;
+  const p=k=>({x:c[k].x*c.W,y:c[k].y*c.H}),bb=p('bb'),brp=p('brp'),hb=p('hb'),s=a/dist(bb,brp),fw=Math.sign(hb.x-bb.x)||1;
+  const Xb=(bb.x-brp.x)*fw*s,Zb=(bb.y-brp.y)*s,Xh=(hb.x-bb.x)*fw*s,Zh=(bb.y-hb.y)*s;
+  return{s,fw,Xb,Zb,Xh,Zh,a:Math.hypot(Xb,Zb),b:Xb,d:Math.hypot(Xb+Xh,Zb-Zh),c:Zh-Zb,g:Math.atan2(Zb,Xb)*180/Math.PI,dims:`${c.W}×${c.H}`,src:c.src}}
+function calPanel(){$('ptsList').innerHTML=CP.map(([k,l],i)=>`<li class="${V.calib&&V.calib[k]&&V.calib.W===W?'done':''}">${l}${pick===i&&fz?' ← tocca ora':''}</li>`).join('');
+  $('bDemoPts').hidden=srcType!=='demo';const m=calMeasures(),a=num(V.bike.a);
+  if(!a){$('calOut').innerHTML='<p class="warn">Inserisci prima l\'altezza sella BB→BRP nella scheda Bici: è la scala della calibrazione.</p>';return}
+  if(!m){$('calOut').innerHTML='<p class="small">Misure disponibili dopo i tre punti.</p>';return}
+  const r=[['Altezza sella (a)',m.a,'mm'],['Arretramento sella (b)',m.b,'mm'],['Distanza sella–manubrio (d)',m.d,'mm'],['Dislivello sella–manubrio (c)',m.c,'mm'],['Angolo virtuale sella–pedali (g)',m.g,'°'],['BRP  X / Z',`${m.Xb.toFixed(0)} / ${m.Zb.toFixed(0)}`,''],['HB  X / Z',`${m.Xh.toFixed(0)} / ${m.Zh.toFixed(0)}`,'']];
+  $('calOut').innerHTML=`<div class="calres">${r.map(([n,v,u])=>`<span>${n}</span><b>${typeof v==='number'?v.toFixed(u==='°'?1:0):v} ${u}</b>`).join('')}</div><p class="small">Coordinate in mm dal centro del movimento centrale: X orizzontale (BRP verso il retro, HB verso l'avanti), Z verticale. Confrontale con le misure prese col metro nella scheda Bici.</p>`}
+function drawCalib(){if(fz)ctx.drawImage(fz,0,0);const p=V.calib&&V.calib.W===W&&V.calib.H===H?V.calib:null;if(!p)return;
+  ctx.lineWidth=3;ctx.font=`600 ${Math.round(W/50)}px Inter,sans-serif`;
+  const P=k=>p[k]?{x:p[k].x*W,y:p[k].y*H}:null,bb=P('bb'),brp=P('brp'),hb=P('hb');
+  ctx.strokeStyle='#ffb020';ctx.setLineDash([8,6]);if(bb&&brp){ctx.beginPath();ctx.moveTo(bb.x,bb.y);ctx.lineTo(brp.x,brp.y);ctx.stroke()}if(brp&&hb){ctx.beginPath();ctx.moveTo(brp.x,brp.y);ctx.lineTo(hb.x,hb.y);ctx.stroke()}ctx.setLineDash([]);
+  for(const[k,o]of[['BB',bb],['BRP',brp],['HB',hb]]){if(!o)continue;ctx.beginPath();ctx.arc(o.x,o.y,W/90,0,7);ctx.fillStyle='#ffb020';ctx.fill();ctx.strokeStyle='#000';ctx.stroke();
+    ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.8)';ctx.lineWidth=5;ctx.strokeText(k,o.x+W/70,o.y-W/70);ctx.fillText(k,o.x+W/70,o.y-W/70);ctx.lineWidth=3}}
+function freeze(){if(!srcType){msg('Prima scegli una sorgente: Fotocamera, Video da file o Demo.');return}fz=document.createElement('canvas');fz.width=W;fz.height=H;fz.getContext('2d').drawImage(cv,0,0);
+  if(!V.calib||V.calib.W!==W||V.calib.H!==H){V.calib={W,H,src:srcType};pick=0}else pick=CP.findIndex(([k])=>!V.calib[k]);if(pick<0)pick=3;
+  if(srcType==='file')vid.pause();msg(pick<3?`Tocca: ${CP[pick][1]}`:'Punti già presenti: tocca vicino a un punto per spostarlo, oppure Ricomincia punti.');calPanel()}
+$('bFreeze').addEventListener('click',freeze);
+$('bUnfreeze').addEventListener('click',()=>{fz=null;if(srcType==='file')vid.play().catch(()=>{});calPanel()});
+$('bRepick').addEventListener('click',()=>{V.calib={W,H,src:srcType};pick=0;save();if(!fz)freeze();else{msg(`Tocca: ${CP[0][1]}`);calPanel()}});
+cv.addEventListener('pointerdown',e=>{if(mode!=='calib'||!fz)return;const r=cv.getBoundingClientRect(),x=(e.clientX-r.left)*W/r.width,y=(e.clientY-r.top)*H/r.height;
+  const c=V.calib;if(pick<3){c[CP[pick][0]]={x:x/W,y:y/H};pick++;msg(pick<3?`Tocca: ${CP[pick][1]}`:'Calibrazione completata. Controlla le misure a destra.')}
+  else{let best=null,bd=W*.05;for(const[k]of CP){const d=Math.hypot(c[k].x*W-x,c[k].y*H-y);if(d<bd){bd=d;best=k}}if(best)c[best]={x:x/W,y:y/H}}
+  c.src=srcType;save();calPanel()});
+
+/* ---------- analisi frontale ---------- */
+const FK=['spL','spR','anL','anR','giL','giR','caL','caR','piL','piR'],FI={spL:11,spR:12,anL:23,anR:24,giL:25,giR:26,caL:27,caR:28,piL:31,piR:32};
+let Fr;function resetFront(){Fr={F:{},pts:{},hist:[],trace:{L:[],R:[]}}}resetFront();
+function ingestFront(raw,t){const stab=$('stab').checked,s={};let ok=true;
+  for(const k of FK){const p=raw[k],lost=p.vis<.5;if(lost&&!k.startsWith('pi'))ok=false;if(!Fr.F[k])Fr.F[k]=mkF(/^(gi|ca|pi)/.test(k));
+    const fx=Fr.F[k].x.f(p.x,t),fy=Fr.F[k].y.f(p.y,t);s[k]=stab?{x:fx,y:fy,lost}:{x:p.x,y:p.y,lost}}
+  Fr.pts=s;for(const sd of['L','R']){Fr.trace[sd].push({x:s['gi'+sd].x,y:s['gi'+sd].y,t});while(Fr.trace[sd].length&&Fr.trace[sd][0].t<t-2)Fr.trace[sd].shift()}
+  if(!running||!ok)return;const mid=lerp(s.anL,s.anR,.5),hw=dist(s.anL,s.anR);if(hw<5)return;const e={t};
+  for(const sd of['L','R']){const Hh=s['an'+sd],K=s['gi'+sd],A=s['ca'+sd],ms=Math.sign(mid.x-Hh.x)||1,dx=A.x-Hh.x,dy=A.y-Hh.y,tt=((K.x-Hh.x)*dx+(K.y-Hh.y)*dy)/(dx*dx+dy*dy||1),px=Hh.x+dx*tt;
+    e['dev'+sd]=(K.x-px)*ms/hw*100;e['kx'+sd]=(K.x-Hh.x)*ms/hw}
+  e.pel=Math.atan2(s.anL.y-s.anR.y,Math.abs(s.anL.x-s.anR.x))*180/Math.PI;e.sho=Math.atan2(s.spL.y-s.spR.y,Math.abs(s.spL.x-s.spR.x))*180/Math.PI;
+  Fr.hist.push(e);if(Fr.hist.length>5000)Fr.hist.shift()}
+const FROWS=[
+ {id:'devL',n:'Ginocchio sx · scostamento medio',u:'%',d:'Dalla linea anca–caviglia, in % della distanza tra le anche',f:H=>mean(H.map(h=>h.devL)),lim:6,abs:true,cur:e=>e.devL},
+ {id:'devR',n:'Ginocchio dx · scostamento medio',u:'%',d:'Dalla linea anca–caviglia, in % della distanza tra le anche',f:H=>mean(H.map(h=>h.devR)),lim:6,abs:true,cur:e=>e.devR},
+ {id:'excL',n:'Ginocchio sx · escursione laterale',u:'%',d:'% della distanza tra le anche (P5–P95)',f:H=>(pct(H.map(h=>h.kxL),95)-pct(H.map(h=>h.kxL),5))*100,lim:12},
+ {id:'excR',n:'Ginocchio dx · escursione laterale',u:'%',d:'% della distanza tra le anche (P5–P95)',f:H=>(pct(H.map(h=>h.kxR),95)-pct(H.map(h=>h.kxR),5))*100,lim:12},
+ {id:'pelOsc',n:'Bacino · oscillazione',u:'°',d:'Ampiezza P5–P95',f:H=>pct(H.map(h=>h.pel),95)-pct(H.map(h=>h.pel),5),lim:5,cur:e=>e.pel},
+ {id:'pelMean',n:'Bacino · inclinazione media',u:'°',d:'Positivo = anca sx più bassa',f:H=>mean(H.map(h=>h.pel)),lim:2,abs:true},
+ {id:'sho',n:'Spalle · inclinazione media',u:'°',d:'Positivo = spalla sx più bassa',f:H=>mean(H.map(h=>h.sho)),lim:3,abs:true,cur:e=>e.sho},
+ {id:'asym',n:'Asimmetria tra le ginocchia',u:'%',d:'Differenza tra gli scostamenti medi',f:H=>Math.abs(mean(H.map(h=>h.devL))-mean(H.map(h=>h.devR))),lim:5}];
+function frontStats(){const H=Fr.hist;if(H.length<30)return null;const o={};for(const r of FROWS){const v=r.f(H);o[r.id]={v,out:(r.abs?Math.abs(v):v)>r.lim}}return o}
+
+/* ---------- pannelli ---------- */
+$('rows').innerHTML=ROWS.map((r,i)=>`<div class="row"><span class="n">${r.n}</span><span class="d" id="d${i}"></span><span class="live" id="l${i}">—</span><span class="st" id="s${i}">—</span></div>`).join('');
+$('rowsF').innerHTML=FROWS.map((r,i)=>`<div class="row"><span class="n">${r.n}</span><span class="d">${r.d||'Soglia indicativa ±'+r.lim+r.u}</span><span class="live" id="fl${i}">—</span><span class="st" id="fs${i}">—</span></div>`).join('');
+function legScale(){const cr=num(V.bike.crank);return S.circ&&cr?cr/S.circ.r:null}
+function geoText(){if(!S.circ)return'Traiettoria del pedale: in attesa di qualche giro…';const pc=Math.round(S.circ.ratio*100),ls=legScale();
+  let t=pc>=88?`Telefono parallelo alla bici: ok (cerchio ${pc}%)`:`<span class="warn">Telefono probabilmente ruotato: cerchio del pedale schiacciato al ${pc}%.</span>`;
+  if(S.L&&ls)t+=` · coscia ≈ ${(S.L.t*ls/10).toFixed(0)} cm · tibia ≈ ${(S.L.s*ls/10).toFixed(0)} cm`;
+  const c=V.calib;if(c&&c.bb&&(c.W!==W||c.H!==H))t+=` · <span class="warn">calibrazione fatta su un'altra sorgente (${c.W}×${c.H}): non verrà usata</span>`;return t}
+function panels(){if(mode==='side'){const a=angles(S.pts),s=sideStats();
+    ROWS.forEach((r,i)=>{const ref=V.bands[r.id];$('d'+i).textContent=`${r.d} · rif. ${ref[0]}–${ref[1]}°`;$('l'+i).textContent=a?`${a[r.k].toFixed(0)}° ora`:'—';
+      const e=$('s'+i),x=s[i];e.className='st '+(x?x.cls:'');e.innerHTML=x?`${x.txt}<small>${x.tag}</small>`:'—'});
+    const c=cadence();$('cad').textContent=c?c.toFixed(0):'—';$('nfr').textContent=`${S.hist.length} fotogrammi analizzati`;$('geo').innerHTML=geoText();chart()}
+  if(mode==='front'){const f=frontStats(),e=Fr.hist[Fr.hist.length-1];$('nfrF').textContent=`${Fr.hist.length} fotogrammi analizzati`;
+    FROWS.forEach((r,i)=>{$('fl'+i).textContent=e&&r.cur?`${r.cur(e).toFixed(0)}${r.u} ora`:'';const x=f&&f[r.id],el=$('fs'+i);el.className='st '+(x?(x.out?'sout':'ok'):'');el.innerHTML=x?`${x.v>0&&r.abs?'+':''}${x.v.toFixed(r.u==='°'?1:0)}${r.u}<small>${x.out?'da verificare':'ok'}</small>`:'—'})}}
 function chart(){const w=ch.clientWidth,h=ch.clientHeight,dp=devicePixelRatio||1;if(!w)return;if(ch.width!==w*dp){ch.width=w*dp;ch.height=h*dp}
-  cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,w,h);const y=v=>h-(v-50)/(175-50)*h,b=prof.bands.kext;
-  cx.fillStyle='rgba(18,64,224,.18)';cx.fillRect(0,y(b[1]),w,y(b[0])-y(b[1]));
-  const p6=hist.filter(p=>p.t>clock-6);if(p6.length<2)return;
-  cx.strokeStyle=matchMedia('(prefers-color-scheme: dark)').matches?'#7d9bff':'#1240e0';cx.lineWidth=2;cx.beginPath();
+  cx.setTransform(dp,0,0,dp,0,0);cx.clearRect(0,0,w,h);const y=v=>h-(v-50)/(175-50)*h,b=V.bands.kext;cx.fillStyle='rgba(18,64,224,.18)';cx.fillRect(0,y(b[1]),w,y(b[0])-y(b[1]));
+  const p6=S.hist.filter(p=>p.t>clock-6);if(p6.length<2)return;cx.strokeStyle=matchMedia('(prefers-color-scheme: dark)').matches?'#7d9bff':'#1240e0';cx.lineWidth=2;cx.beginPath();
   p6.forEach((p,i)=>{const X=(p.t-(clock-6))/6*w;i?cx.lineTo(X,y(p.a.knee)):cx.moveTo(X,y(p.a.knee))});cx.stroke()}
+document.querySelectorAll('.bReset').forEach(b=>b.addEventListener('click',()=>{if(mode==='side')S.hist=[];else Fr.hist=[];panels()}));
+new ResizeObserver(chart).observe(ch);
 
 /* ---------- disegno ---------- */
-function overlay(){const p=pts;
-  if(circ){ctx.save();ctx.setLineDash([10,8]);ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(circ.cx,circ.cy,circ.r,0,7);ctx.stroke();ctx.restore();
-    ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(circ.cx,circ.cy,4,0,7);ctx.fill()}
-  const Ln=arr=>{const q=arr.map(k=>p[k]).filter(Boolean);if(q.length<2)return;ctx.beginPath();q.forEach((o,i)=>i?ctx.lineTo(o.x,o.y):ctx.moveTo(o.x,o.y));ctx.stroke()};
+function dot(o,lost){ctx.beginPath();ctx.arc(o.x,o.y,W/110,0,7);ctx.lineWidth=3;ctx.strokeStyle=lost?'#e5484d':'#fff';ctx.fillStyle='rgba(18,64,224,.85)';ctx.fill();ctx.stroke()}
+function poly(q){if(q.length<2)return;ctx.beginPath();q.forEach((o,i)=>i?ctx.lineTo(o.x,o.y):ctx.moveTo(o.x,o.y));ctx.stroke()}
+function label(t,X,Y){ctx.font=`600 ${Math.round(W/34)}px "Space Grotesk",sans-serif`;ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=5;ctx.strokeText(t,X,Y);ctx.fillText(t,X,Y)}
+function overlaySide(){const p=S.pts;if(S.circ){ctx.save();ctx.setLineDash([10,8]);ctx.lineWidth=2;ctx.strokeStyle='rgba(255,255,255,.75)';ctx.beginPath();ctx.arc(S.circ.cx,S.circ.cy,S.circ.r,0,7);ctx.stroke();ctx.restore()}
+  const cp=calPts();if(cp){for(const[k,o]of Object.entries(cp)){ctx.fillStyle='#ffb020';ctx.beginPath();ctx.arc(o.x,o.y,W/160,0,7);ctx.fill()}}
   ctx.lineWidth=Math.max(3,W/250);ctx.strokeStyle='#7d9bff';ctx.lineCap='round';ctx.lineJoin='round';
-  Ln(['spalla','gomito','polso']);Ln(['spalla','anca','ginocchio','caviglia','piede']);
-  for(const k of J){const o=p[k];if(!o)continue;ctx.beginPath();ctx.arc(o.x,o.y,W/110,0,7);ctx.lineWidth=3;ctx.strokeStyle=o.lost?'#e5484d':'#fff';ctx.fillStyle='rgba(18,64,224,.8)';ctx.fill();ctx.stroke()}
-  const a=angles();if(a){ctx.font=`600 ${Math.round(W/34)}px "Space Grotesk",sans-serif`;ctx.fillStyle='#fff';ctx.strokeStyle='rgba(0,0,0,.7)';ctx.lineWidth=5;
-    for(const[k,v]of[['ginocchio',a.knee],['anca',a.hip],['gomito',a.elbow]]){const o=p[k],t=v.toFixed(0)+'°',X=o.x+W/40,Y=o.y-W/60;ctx.strokeText(t,X,Y);ctx.fillText(t,X,Y)}}}
-function tick(){frames++;const now=performance.now();
-  if(now-fpsT>1000){$('fps').textContent=`${Math.round(frames*1000/(now-fpsT))} fps analisi`;frames=0;fpsT=now}
-  if(now-lastPanel>150){lastPanel=now;panel()}}
+  poly(['spalla','gomito','polso'].map(k=>p[k]).filter(Boolean));poly(['spalla','anca','ginocchio','caviglia','piede'].map(k=>p[k]).filter(Boolean));
+  for(const k of J)if(p[k])dot(p[k],p[k].lost);const a=angles(p);if(a)for(const[k,v]of[['ginocchio',a.knee],['anca',a.hip],['gomito',a.elbow]])label(v.toFixed(0)+'°',p[k].x+W/40,p[k].y-W/60)}
+function overlayFront(){const p=Fr.pts;if(!p.anL)return;ctx.lineCap='round';ctx.lineJoin='round';
+  for(const[sd,col]of[['L','#7d9bff'],['R','#ffb020']]){ctx.strokeStyle=col;ctx.lineWidth=3;poly(Fr.trace[sd])}
+  ctx.lineWidth=Math.max(3,W/250);ctx.strokeStyle='#7d9bff';poly([p.spL,p.spR]);poly([p.anL,p.anR]);
+  for(const sd of['L','R']){poly([p['an'+sd],p['gi'+sd],p['ca'+sd],p['pi'+sd]]);ctx.setLineDash([6,6]);ctx.strokeStyle='rgba(255,255,255,.5)';ctx.lineWidth=2;poly([p['an'+sd],p['ca'+sd]]);ctx.setLineDash([]);ctx.strokeStyle='#7d9bff';ctx.lineWidth=Math.max(3,W/250)}
+  for(const k of FK)dot(p[k],p[k].lost);const e=Fr.hist[Fr.hist.length-1];
+  if(e){label('sx',p.giL.x+W/40,p.giL.y);label('dx',p.giR.x-W/22,p.giR.y)}}
+function tick(){frames++;const now=performance.now();if(now-fpsT>1000){document.querySelectorAll('.fps').forEach(e=>e.textContent=`${Math.round(frames*1000/(now-fpsT))} fps analisi`);frames=0;fpsT=now}
+  if(now-lastPanel>150){lastPanel=now;panels()}}
 
-/* ---------- demo: ciclista simulato con rumore realistico ---------- */
-const P=(x,y)=>({x,y}),DS=1.5,DX=100,DY=40,tp=o=>P(DX+DS*o.x,DY+DS*o.y);
-let demoT=0,demoLast=0;
+/* ---------- demo ---------- */
+const P=(x,y)=>({x,y}),DS=1.5,DX=100,DY=40,tp=o=>P(DX+DS*o.x,DY+DS*o.y);let demoT=0,demoLast=0;
 function ik(h,a,l1,l2){const dx=a.x-h.x,dy=a.y-h.y;let d=Math.hypot(dx,dy);d=Math.min(d,l1+l2-.01);const A=(l1*l1-l2*l2+d*d)/(2*d),hh=Math.sqrt(Math.max(0,l1*l1-A*A));const mx=h.x+A*dx/d,my=h.y+A*dy/d;const k1=P(mx+hh*dy/d,my-hh*dx/d),k2=P(mx-hh*dy/d,my+hh*dx/d);return k1.x>k2.x?k1:k2}
-function pose(t){const th=t*Math.PI*3,C=P(395,370),pd=P(C.x+52*Math.sin(th),C.y-52*Math.cos(th));
-  const anca=P(330,130),caviglia=P(pd.x-16,pd.y-20+5*Math.sin(th)),piede=P(pd.x+16,pd.y-2);
-  const ginocchio=ik(anca,caviglia,145,145),spalla=P(456,16+1.5*Math.sin(th*2));
-  return{C,pd,anca,caviglia,piede,ginocchio,spalla,gomito:P(500,72),polso:P(566,112)}}
-function seg(arr,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();arr.forEach((o,i)=>i?ctx.lineTo(o.x,o.y):ctx.moveTo(o.x,o.y));ctx.stroke()}
-function drawDemo(p){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1c2230';ctx.fillRect(0,0,W,H);
-  ctx.setTransform(DS,0,0,DS,DX,DY);ctx.fillStyle='#151a25';ctx.fillRect(-DX/DS,440,W,60);
+function pose(t){const th=t*Math.PI*3,C=P(395,370),pd=P(C.x+52*Math.sin(th),C.y-52*Math.cos(th));const anca=P(330,130),caviglia=P(pd.x-16,pd.y-20+5*Math.sin(th)),piede=P(pd.x+16,pd.y-2);
+  return{C,pd,anca,caviglia,piede,ginocchio:ik(anca,caviglia,145,145),spalla:P(456,16+1.5*Math.sin(th*2)),gomito:P(500,72),polso:P(566,112)}}
+function seg(arr,w,c){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.lineJoin='round';poly(arr)}
+function drawDemoSide(p,rider){ctx.setTransform(1,0,0,1,0,0);ctx.fillStyle='#1c2230';ctx.fillRect(0,0,W,H);ctx.setTransform(DS,0,0,DS,DX,DY);ctx.fillStyle='#151a25';ctx.fillRect(-DX/DS,440,W,60);
   ctx.strokeStyle='#454c5c';ctx.lineWidth=7;for(const x of[220,570]){ctx.beginPath();ctx.arc(x,370,95,0,7);ctx.stroke()}
   const f='#5c6478';seg([P(220,370),P(395,370),P(325,175),P(220,370)],9,f);seg([P(325,175),P(520,185),P(395,370)],9,f);seg([P(325,175),P(328,147)],7,f);seg([P(520,185),P(570,370)],9,f);seg([P(520,185),P(540,115),P(575,112)],8,f);seg([P(304,145),P(354,145)],8,'#3a4050');
-  seg([p.C,p.pd],5,'#8b93a5');const b='#7d8597';seg([p.spalla,p.anca],22,b);seg([p.anca,p.ginocchio,p.caviglia,p.piede],16,b);seg([p.spalla,p.gomito,p.polso],12,b);
-  ctx.fillStyle=b;ctx.beginPath();ctx.arc(p.spalla.x+42,p.spalla.y-30,24,0,7);ctx.fill();ctx.setTransform(1,0,0,1,0,0)}
-const gn=()=>Math.random()+Math.random()+Math.random()-1.5;
-const SIG={spalla:2,gomito:2,polso:2,anca:3,ginocchio:6,caviglia:9,piede:9};
-function demoStep(){const now=performance.now()/1000,dt=Math.min(.1,now-demoLast);demoLast=now;
-  if(analyzing){demoT+=dt;clock=demoT}const p=pose(demoT);drawDemo(p);const raw={};
-  for(const k of J){const o=tp(p[k]),s=SIG[k]*2,out=k==='piede'&&Math.random()<.03?28:0;raw[k]={x:o.x+gn()*s+out,y:o.y+gn()*s,vis:.95}}
-  ingest(raw,demoT);overlay();tick()}
+  seg([p.C,p.pd],5,'#8b93a5');ctx.fillStyle='#8b93a5';ctx.beginPath();ctx.arc(p.C.x,p.C.y,5,0,7);ctx.fill();
+  if(rider){const b='#7d8597';seg([p.spalla,p.anca],22,b);seg([p.anca,p.ginocchio,p.caviglia,p.piede],16,b);seg([p.spalla,p.gomito,p.polso],12,b);ctx.fillStyle=b;ctx.beginPath();ctx.arc(p.spalla.x+42,p.spalla.y-30,24,0,7);ctx.fill()}
+  ctx.setTransform(1,0,0,1,0,0)}
+const gn=()=>Math.random()+Math.random()+Math.random()-1.5,SIG={spalla:2,gomito:2,polso:2,anca:3,ginocchio:6,caviglia:9,piede:9};
+function demoFront(t){const th=t*Math.PI*3;ctx.fillStyle='#1c2230';ctx.fillRect(0,0,W,H);ctx.fillStyle='#151a25';ctx.fillRect(0,650,W,70);
+  ctx.strokeStyle='#454c5c';ctx.lineWidth=22;poly([P(640,470),P(640,700)]);ctx.strokeStyle='#5c6478';ctx.lineWidth=10;poly([P(470,250),P(810,250)]);poly([P(640,250),P(640,330)]);
+  const r=4*Math.sin(th),o={spR:P(540,175),spL:P(740,175+1.5*Math.sin(th)),anR:P(585,330-r),anL:P(695,330+r),
+    giR:P(593-3*Math.sin(th),430+45*Math.sin(th)),giL:P(679-6*Math.sin(th+Math.PI),430+45*Math.sin(th+Math.PI)),
+    caR:P(600,560+55*Math.sin(th)),caL:P(680,560+55*Math.sin(th+Math.PI)),piR:P(598,600+55*Math.sin(th)),piL:P(682,600+55*Math.sin(th+Math.PI))};
+  const b='#7d8597';seg([o.spR,o.spL],26,b);seg([P(640,180),P(640,320)],60,b);seg([o.anR,o.anL],30,b);seg([o.spR,P(500,250)],14,b);seg([o.spL,P(780,250)],14,b);
+  for(const sd of['R','L'])seg([o['an'+sd],o['gi'+sd],o['ca'+sd],o['pi'+sd]],18,b);ctx.fillStyle=b;ctx.beginPath();ctx.arc(640,110,40,0,7);ctx.fill();
+  const raw={};for(const k of FK){const s=/^(gi|ca|pi)/.test(k)?6:2;raw[k]={x:o[k].x+gn()*s,y:o[k].y+gn()*s,vis:.95}}return raw}
+function demoStep(){const now=performance.now()/1000,dt=Math.min(.1,now-demoLast);demoLast=now;if(running&&!(mode==='calib'&&fz)){demoT+=dt;clock=demoT}
+  if(mode==='calib'){if(!fz)drawDemoSide(pose(demoT),false);drawCalib();return}
+  if(mode==='front'){const raw=demoFront(demoT);ingestFront(raw,demoT);overlayFront();tick();return}
+  const p=pose(demoT);drawDemoSide(p,true);const raw={};for(const k of J){const o=tp(p[k]),s=SIG[k]*2,out=k==='piede'&&Math.random()<.03?28:0;raw[k]={x:o.x+gn()*s+out,y:o.y+gn()*s,vis:.95}}
+  ingestSide(raw,demoT);overlaySide();tick()}
+$('bDemoPts').addEventListener('click',()=>{if(srcType!=='demo')return;const m=pose(0),bb=tp(m.C),brp=tp(P(320,145)),hb=tp(P(540,115));
+  V.calib={W,H,src:'demo',bb:{x:bb.x/W,y:bb.y/H},brp:{x:brp.x/W,y:brp.y/H},hb:{x:hb.x/W,y:hb.y/H}};
+  const s=172.5/(52*DS);V.bike.a=Math.round(dist(bb,brp)*s);V.bike.crank=172.5;pick=3;save();toUI();if(!fz)freeze();calPanel();msg(`Punti demo posati. Per la scala ho impostato l'altezza sella demo a ${V.bike.a} mm nella scheda Bici: ricordati di rimettere la misura vera.`)});
 
-/* ---------- video e fotocamera: un'analisi per ogni fotogramma nuovo ---------- */
-const VFC='requestVideoFrameCallback' in HTMLVideoElement.prototype;let fresh=false,mediaT=0;
-if(VFC){const arm=()=>vid.requestVideoFrameCallback((n,md)=>{fresh=true;mediaT=md.mediaTime;arm()});arm()}
+/* ---------- sorgenti ---------- */
+const VFC='requestVideoFrameCallback' in HTMLVideoElement.prototype;let freshF=false,mediaT=0;
+if(VFC){const arm=()=>vid.requestVideoFrameCallback((n,md)=>{freshF=true;mediaT=md.mediaTime;arm()});arm()}
 function size(){const w=vid.videoWidth,h=vid.videoHeight;if(!w)return;const s=Math.min(1,1280/w);W=Math.round(w*s);H=Math.round(h*s);cv.width=W;cv.height=H}
-function update(l){const want=$('side').value;
-  if(want==='auto'){const v=s=>IDX[s].reduce((t,i)=>t+(l[i].visibility??0),0);const o=side==='L'?'R':'L';if(v(o)>v(side)+.5)side=o}else side=want;
-  const raw={};IDX[side].forEach((i,n)=>{raw[J[n]]={x:l[i].x*W,y:l[i].y*H,vis:l[i].visibility??1}});return raw}
-function loop(){requestAnimationFrame(loop);
+function resetTrackers(){if(mode==='side')resetSide();else if(mode==='front')resetFront();fz=null}
+function rawSide(l){const want=$('side').value;if(want==='auto'){const v=s=>IDX[s].reduce((t,i)=>t+(l[i].visibility??0),0),o=S.side==='L'?'R':'L';if(v(o)>v(S.side)+.5)S.side=o}else S.side=want;
+  const raw={};IDX[S.side].forEach((i,n)=>{raw[J[n]]={x:l[i].x*W,y:l[i].y*H,vis:l[i].visibility??1}});return raw}
+function rawFront(l){const raw={};for(const k of FK){const i=FI[k];raw[k]={x:l[i].x*W,y:l[i].y*H,vis:l[i].visibility??1}}return raw}
+function loop(){requestAnimationFrame(loop);if(!mode)return;
   if(srcType==='demo'){demoStep();return}
-  if(!srcType||!lm||vid.readyState<2)return;
-  let t;if(VFC){if(!fresh)return;fresh=false;t=mediaT}else{t=vid.currentTime;if(t===lastT)return}
+  if(mode==='calib'&&fz){drawCalib();return}
+  if(!srcType||vid.readyState<2)return;
+  let t;if(VFC){if(!freshF)return;freshF=false;t=mediaT}else{t=vid.currentTime;if(t===lastT)return}
   if(srcType==='file'){clock+=t>lastT?t-lastT:1/30}else clock=performance.now()/1000;lastT=t;
   if(cv.width!==Math.round(vid.videoWidth*Math.min(1,1280/vid.videoWidth)))size();
-  ctx.drawImage(vid,0,0,W,H);
-  let ts=performance.now();if(ts<=lastTs)ts=lastTs+1;lastTs=ts;
-  const r=lm.detectForVideo(vid,ts);
-  if(r.landmarks&&r.landmarks[0])ingest(update(r.landmarks[0]),clock);
-  overlay();tick()}
+  ctx.drawImage(vid,0,0,W,H);if(mode==='calib'){drawCalib();return}if(!lm)return;
+  let ts=performance.now();if(ts<=lastTs)ts=lastTs+1;lastTs=ts;const r=lm.detectForVideo(vid,ts);
+  if(r.landmarks&&r.landmarks[0]){if(mode==='side')ingestSide(rawSide(r.landmarks[0]),clock);else ingestFront(rawFront(r.landmarks[0]),clock)}
+  if(mode==='side')overlaySide();else overlayFront();tick()}
 requestAnimationFrame(loop);
-
-async function startCam(){
-  if(stream)stream.getTracks().forEach(t=>t.stop());
-  try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:60}}})}
+function stopCam(){if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}}
+async function startCam(){stopCam();try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:facing,width:{ideal:1920},height:{ideal:1080},frameRate:{ideal:60}}})}
   catch(e){msg('Accesso alla fotocamera negato o non disponibile. Controlla i permessi del browser per questo sito. ('+e.name+')');return}
-  vid.removeAttribute('src');vid.loop=false;vid.srcObject=stream;await vid.play().catch(()=>{});
-  size();srcType='cam';lastT=-1;resetTrack();$('empty').hidden=true;
-  const st=stream.getVideoTracks()[0].getSettings();msg(`Fotocamera attiva (${st.width||'?'}×${st.height||'?'}, ${Math.round(st.frameRate||0)} fps). Fai pedalare qualche giro, poi premi Azzera statistiche.`)}
-$('bCam').addEventListener('click',startCam);
-$('bFlip').addEventListener('click',()=>{facing=facing==='environment'?'user':'environment';startCam()});
-$('bDemo').addEventListener('click',()=>{if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}vid.pause();
-  W=1280;H=720;cv.width=W;cv.height=H;srcType='demo';demoT=0;demoLast=performance.now()/1000;clock=0;resetTrack();side='L';analyzing=true;$('bRun').textContent='Pausa analisi';$('empty').hidden=true;
-  msg('Demo: ciclista simulato a 90 rpm, con un rumore sui punti simile a quello del modello (più forte su ginocchio, caviglia e piede). Togli la spunta a Stabilizzazione per confrontare.')});
-$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;if(stream){stream.getTracks().forEach(t=>t.stop());stream=null}
-  vid.srcObject=null;vid.src=URL.createObjectURL(f);vid.loop=true;
-  vid.play().then(()=>{size();srcType='file';lastT=-1;clock=0;resetTrack();analyzing=true;$('bRun').textContent='Pausa analisi';$('empty').hidden=true;
-    msg(vid.videoHeight>vid.videoWidth?'Video verticale: funziona, ma in orizzontale il ciclista è più grande e i punti più precisi.':'Analisi del video in corso (in loop).')}).catch(()=>msg('Questo video non si apre: prova un MP4 (H.264).'))});
-$('bRun').addEventListener('click',()=>{analyzing=!analyzing;$('bRun').textContent=analyzing?'Pausa analisi':'Riprendi analisi';if(srcType==='file'){analyzing?vid.play():vid.pause()}});
-$('stab').addEventListener('change',()=>{hist=[];panel()});
-$('bReset').addEventListener('click',()=>{hist=[];panel()});
-$('bCopy').addEventListener('click',()=>{const s=stats(),c=cadence(),usoN={strada:'strada',endurance:'endurance/gravel',aggressivo:'aggressiva/aero'}[prof.uso];
-  const txt=[`Bike fit live ${VER} – ${new Date().toLocaleString('it-IT')}`,`Profilo: pedivella ${prof.crank} mm · uso ${usoN} · flessibilità ${prof.flex}`,`Lato analizzato: ${side==='L'?'sinistro':'destro'} · stabilizzazione ${$('stab').checked?'attiva':'disattiva'}`,
-    `Cadenza: ${c?c.toFixed(0)+' rpm':'n.d.'} · fotogrammi: ${hist.length}`,geoText().replace(/<[^>]+>/g,''),
-    ...ROWS.map((r,i)=>`${r.n}: ${s[i]?s[i].txt+' ('+s[i].tag+')':'n.d.'} [rif. ${prof.bands[r.id][0]}–${prof.bands[r.id][1]}°]`)].join('\n');
-  const rep=$('rep');rep.textContent=txt;rep.style.display='block';
-  navigator.clipboard?.writeText(txt).then(()=>msg('Report copiato negli appunti.'),()=>msg('Copia non consentita: il report è sotto, selezionalo a mano.'))});
-new ResizeObserver(chart).observe(ch);
-panel();
+  vid.removeAttribute('src');vid.loop=false;vid.srcObject=stream;await vid.play().catch(()=>{});size();srcType='cam';lastT=-1;resetTrackers();$('empty').hidden=true;
+  const st=stream.getVideoTracks()[0].getSettings();msg(`Fotocamera attiva (${st.width||'?'}×${st.height||'?'}, ${Math.round(st.frameRate||0)} fps).`);calPanel()}
+$('bCam').addEventListener('click',startCam);$('bFlip').addEventListener('click',()=>{facing=facing==='environment'?'user':'environment';startCam()});
+$('bDemo').addEventListener('click',()=>{stopCam();vid.pause();W=1280;H=720;cv.width=W;cv.height=H;srcType='demo';demoT=0;demoLast=performance.now()/1000;clock=0;resetTrackers();running=true;$('bRun').textContent='Pausa';$('empty').hidden=true;
+  msg(mode==='calib'?'Demo: bici senza ciclista. Premi Cattura fotogramma e tocca i tre punti, oppure usa Punti demo automatici.':mode==='front'?'Demo frontale: il ginocchio sx tende verso il telaio e il bacino oscilla leggermente.':'Demo laterale: ciclista simulato a 90 rpm con rumore realistico sui punti.');calPanel()});
+$('file').addEventListener('change',e=>{const f=e.target.files[0];if(!f)return;stopCam();vid.srcObject=null;vid.src=URL.createObjectURL(f);vid.loop=true;
+  vid.play().then(()=>{size();srcType='file';lastT=-1;clock=0;resetTrackers();running=true;$('bRun').textContent='Pausa';$('empty').hidden=true;
+    msg(vid.videoHeight>vid.videoWidth?'Video verticale: funziona, ma in orizzontale il ciclista è più grande e i punti più precisi.':'Video caricato.');calPanel()}).catch(()=>msg('Questo video non si apre: prova un MP4 (H.264).'));e.target.value=''});
+$('bRun').addEventListener('click',()=>{running=!running;$('bRun').textContent=running?'Pausa':'Riprendi';if(srcType==='file'){running?vid.play():vid.pause()}});
+$('stab').addEventListener('change',()=>{S.hist=[];Fr.hist=[]});
+
+/* ---------- consigli ---------- */
+function sideSummary(){const st=sideStats();if(!st.some(Boolean))return null;const o={n:S.hist.length,cad:cadence(),rows:{}};ROWS.forEach((r,i)=>{if(st[i])o.rows[r.id]={v:st[i].v,status:st[i].status}});
+  const ls=legScale();if(S.L&&ls){o.thigh=S.L.t*ls;o.shank=S.L.s*ls}if(S.circ)o.ratio=S.circ.ratio;return o}
+function recs(side,front,cal){const R=[],b=V.bands,rd=V.rider,q=V.q,cr=num(V.bike.crank);
+  const add=(area,txt,p=1)=>R.push({area,txt,p});
+  if(side&&side.ratio&&side.ratio<.88)add('Ripresa','Il cerchio del pedale appare schiacciato: il telefono probabilmente non era parallelo alla bici. Gli angoli possono essere falsati di qualche grado: conviene ripetere la ripresa.',2);
+  if(side&&side.rows.kext){const v=side.rows.kext.v,tgt=(b.kext[0]+b.kext[1])/2,H=S.hist;
+    if(v>=b.kext[0]&&v<=b.kext[1])add('Altezza sella',`Estensione del ginocchio ${v.toFixed(0)}°, nella fascia ${b.kext[0]}–${b.kext[1]}°: l'altezza della sella va bene così.`);
+    else{let mm=null;const ls=legScale(),cp=calPts();
+      if(S.L&&ls&&H.length>30){const thr=pct(H.map(h=>h.a.knee),95),bd=H.filter(h=>h.a.knee>=thr-1);
+        const hip={x:mean(bd.map(h=>h.anca.x)),y:mean(bd.map(h=>h.anca.y))},ank={x:mean(bd.map(h=>h.cav.x)),y:mean(bd.map(h=>h.cav.y))},fw=Math.sign(mean(H.map(h=>h.pol.x-h.anca.x)))||1;
+        const dOf=th=>Math.sqrt(S.L.t**2+S.L.s**2-2*S.L.t*S.L.s*Math.cos(th*Math.PI/180)),dd=dOf(tgt)-dOf(v);
+        let u;if(cp){const d=dist(cp.bb,cp.brp);u={x:(cp.brp.x-cp.bb.x)/d,y:(cp.brp.y-cp.bb.y)/d}}else{const sta=(num(V.bike.sta)||73)*Math.PI/180;u={x:-Math.cos(sta)*fw,y:-Math.sin(sta)}}
+        const hv=dist(hip,ank),v2={x:(hip.x-ank.x)/hv,y:(hip.y-ank.y)/hv},dot=u.x*v2.x+u.y*v2.y;if(dot>.3)mm=dd/dot*ls}
+      const dir=v>b.kext[1]?'Abbassa':'Alza',ma=mm!==null?Math.abs(mm):null,a0=cal?cal.a:num(V.bike.a);
+      let t=`Estensione del ginocchio ${v.toFixed(0)}° (fascia ${b.kext[0]}–${b.kext[1]}°). ${dir} la sella`;
+      if(ma!==null){t+=` di circa ${ma.toFixed(0)} mm`;if(a0)t+=` (altezza BB→BRP da ${a0.toFixed(0)} a circa ${(a0+(mm)).toFixed(0)} mm)`;t+='.';if(ma>10)t+=' Spostamento ampio: procedi a passi di 5 mm e ripeti il test dopo ogni passo.'}
+      else t+=' (per la stima in mm servono la pedivella nel profilo e qualche giro di analisi).';
+      if(side.rows.ankle&&side.rows.ankle.status==='sopra'&&v>b.kext[1])t+=' L\'ampia escursione della caviglia conferma: probabile compensazione di una sella alta.';
+      add('Altezza sella',t)}}
+  if(rd.cavallo){const f=rd.cavallo*.883,a0=cal?cal.a:num(V.bike.a);add('Altezza sella · controllo da formula',`Cavallo × 0,883 (metodo LeMond) = ${f.toFixed(0)} mm${a0?`; altezza attuale ${a0.toFixed(0)} mm (${a0-f>0?'+':''}${(a0-f).toFixed(0)} mm)`:''}. È solo un riferimento di partenza: prevale l'angolo del ginocchio misurato.`,2)}
+  const cp=calPts(),ls=legScale();
+  if(cp&&ls&&cr&&S.hist.length>60){const H=S.hist,fw=Math.sign(cp.hb.x-cp.bb.x)||1,fx=H.map(h=>(h.pie.x-cp.bb.x)*fw),thr=pct(fx,97),sel=H.filter((h,i)=>fx[i]>=thr);
+    const ax=cp.bb.x+fw*(cr/ls),off=mean(sel.map(h=>(h.gin.x-ax)*fw))*ls;
+    add('Arretramento sella',`Con la pedivella in avanti (ore 3) il ginocchio è ${Math.abs(off).toFixed(0)} mm ${off>=0?'davanti':'dietro'} al perno del pedale. ${Math.abs(off)<=15?'Siamo vicini alla verticale (KOPS): nessuna modifica necessaria.':off>0?`Valuta di arretrare la sella di circa ${Math.min(Math.abs(off),15).toFixed(0)} mm`:`Valuta di avanzare la sella di circa ${Math.min(Math.abs(off),15).toFixed(0)} mm`}${Math.abs(off)>15?', dopo aver sistemato l\'altezza. Il riferimento KOPS è indicativo: comfort e stabilità sulla sella contano di più.':''}`,Math.abs(off)>15?1:2)}
+  else if(side)add('Arretramento sella','Per valutare l\'arretramento serve la calibrazione (passo 3) con la stessa sorgente del video laterale.',2);
+  if(side&&side.rows.shoulder&&side.rows.torso){const sh=side.rows.shoulder.v,to=side.rows.torso.v,el=side.rows.elbow&&side.rows.elbow.v;const parts=[];
+    if(sh>b.shoulder[1]||(el&&el>b.elbow[1]))parts.push(`spalla ${sh.toFixed(0)}°${el?` e gomito ${el.toFixed(0)}°`:''} indicano un manubrio lontano: valuta un attacco più corto di 10 mm`);
+    else if(sh<b.shoulder[0])parts.push(`spalla ${sh.toFixed(0)}° indica un manubrio vicino: valuta un attacco più lungo di 10 mm`);
+    if(to<b.torso[0])parts.push(`busto ${to.toFixed(0)}° più basso della fascia: alza il manubrio di 5–10 mm (spessori) o usa un attacco con più inclinazione`);
+    else if(to>b.torso[1])parts.push(`busto ${to.toFixed(0)}° più eretto della fascia: se il comfort lo permette puoi abbassare il manubrio di 5–10 mm`);
+    add('Manubrio',parts.length?parts.join('; ')+'.'+(cal?` Valori attuali: distanza sella–manubrio ${cal.d.toFixed(0)} mm, dislivello ${cal.c.toFixed(0)} mm.`:''):`Spalla ${sh.toFixed(0)}° e busto ${to.toFixed(0)}° nelle fasce: posizione del manubrio coerente con l'uso indicato.`,parts.length?1:2)}
+  if(front){const f=front;for(const sd of['L','R']){const d=f['dev'+sd].v,e=f['exc'+sd].v,nm=sd==='L'?'sinistro':'destro';
+      if(Math.abs(d)>6)add('Ginocchio '+nm,`Il ginocchio ${nm} lavora in media spostato verso ${d>0?'il telaio':'l\'esterno'} (${Math.abs(d).toFixed(0)}% della distanza tra le anche rispetto alla linea anca–caviglia).`+` Da verificare: rotazione e larghezza delle tacchette, eventuali spessori o plantare (valutazione specialistica).`);
+      if(e>12)add('Ginocchio '+nm,`Traiettoria laterale ampia (${e.toFixed(0)}% della distanza tra le anche): il ginocchio "disegna" un 8. Da verificare tacchette, plantare e stabilità del piede.`,2)}
+    if(f.pelOsc.v>5)add('Bacino',`Il bacino oscilla di ${f.pelOsc.v.toFixed(1)}°: spesso indica una sella alta. Incrocia il dato con l'estensione del ginocchio.`);
+    if(Math.abs(f.pelMean.v)>2)add('Bacino',`Bacino inclinato in media di ${Math.abs(f.pelMean.v).toFixed(1)}° (anca ${f.pelMean.v>0?'sinistra':'destra'} più bassa): possibile asimmetria (sella storta, tacchette, differenza di lunghezza delle gambe). Da verificare.`,2);
+    if(f.asym.v>5)add('Simmetria',`Le due ginocchia si comportano in modo diverso (differenza ${f.asym.v.toFixed(0)}%): conviene una verifica specialistica di piedi e tacchette.`,2)}
+  const Q={collo:'Fastidio al collo: favorisci un manubrio più alto e/o più vicino; evita un busto troppo basso.',spalle:'Fastidio alle spalle: controlla distanza del manubrio e larghezza della piega.',mani:'Fastidio alle mani: carico eccessivo davanti; manubrio più alto o più vicino, verifica inclinazione della sella (non in avanti).',
+    lombare:'Fastidio lombare: controlla distanza sella–manubrio, sella non troppo alta e flessibilità.',seduta:'Fastidio alla seduta: verifica larghezza e modello della sella, inclinazione e oscillazione del bacino.',
+    ginAnt:'Dolore davanti al ginocchio: spesso sella bassa o troppo avanzata.',ginPost:'Dolore dietro al ginocchio: spesso sella alta o troppo arretrata.',ginLat:'Dolore laterale/mediale al ginocchio: verifica tacchette e traiettoria frontale.',piedi:'Fastidio ai piedi: verifica scarpe, plantare e posizione delle tacchette.'};
+  for(const[k,l]of QZ)if((q[k]||0)>=3)add('Questionario',`${Q[k]} (VAS ${q[k]})`,2);
+  if(!R.length)add('Dati','Analizza almeno la vista laterale per ottenere i consigli.',2);
+  return R.sort((a,b)=>a.p-b.p)}
+
+/* ---------- report e sessioni ---------- */
+const loadSes=()=>{try{return JSON.parse(localStorage.getItem('bf_sessions_v1')||'[]')}catch(e){return[]}};
+function snapshot(){const side=sideSummary(),front=frontStats(),cal=calMeasures();
+  const fr=front?Object.fromEntries(Object.entries(front).map(([k,v])=>[k,v.v])):null;
+  return{date:new Date().toISOString(),rider:{...V.rider},bike:{...V.bike},q:{...V.q},bands:JSON.parse(JSON.stringify(V.bands)),side,front:fr,cal,recs:recs(side,front,cal)}}
+function cmpOptions(){const L=loadSes(),sel=$('cmp').value;$('cmp').innerHTML='<option value="">Confronta con… (nessuna)</option>'+L.map((s,i)=>`<option value="${i}">${esc(s.label)} · ${new Date(s.date).toLocaleDateString('it-IT')}</option>`).join('');$('cmp').value=sel}
+function report(){cmpOptions();const N=snapshot(),L=loadSes(),O=$('cmp').value!==''?L[+$('cmp').value]:null,r=N.rider,bk=N.bike;
+  const kv=(rows)=>`<table class="rtab">${rows.filter(x=>x[1]!==null&&x[1]!==undefined&&x[1]!=='').map(([k,v])=>`<tr><td>${k}</td><td class="v">${esc(v)}</td></tr>`).join('')}</table>`;
+  const sideRows=N.side?ROWS.map(rw=>{const x=N.side.rows[rw.id];return x?`<tr><td>${rw.n}<br><span class="small">rif. ${N.bands[rw.id][0]}–${N.bands[rw.id][1]}°</span></td><td class="v">${x.v.toFixed(0)}°</td><td>${x.status}</td></tr>`:''}).join(''):'';
+  const fr=N.front;const frontRows=fr?FROWS.map(rw=>`<tr><td>${rw.n}</td><td class="v">${fr[rw.id]>0&&rw.abs?'+':''}${fr[rw.id].toFixed(1)}${rw.u}</td><td>${(rw.abs?Math.abs(fr[rw.id]):fr[rw.id])>rw.lim?'da verificare':'ok'}</td></tr>`).join(''):'';
+  const c=N.cal,qs=QZ.filter(([k])=>(N.q[k]||0)>0);
+  let cmp='';if(O){const M=[['Estensione ginocchio',s=>s.side?.rows?.kext?.v,'°'],['Flessione ginocchio',s=>s.side?.rows?.kflex?.v,'°'],['Anca chiusura',s=>s.side?.rows?.hip?.v,'°'],['Busto',s=>s.side?.rows?.torso?.v,'°'],['Spalla',s=>s.side?.rows?.shoulder?.v,'°'],['Gomito',s=>s.side?.rows?.elbow?.v,'°'],['Caviglia escursione',s=>s.side?.rows?.ankle?.v,'°'],['Cadenza',s=>s.side?.cad,' rpm'],
+      ['Altezza sella (a)',s=>s.cal?.a??num(s.bike.a),' mm'],['Arretramento (b)',s=>s.cal?.b??num(s.bike.b),' mm'],['Distanza sella–manubrio (d)',s=>s.cal?.d??num(s.bike.d),' mm'],['Dislivello (c)',s=>s.cal?.c??num(s.bike.c),' mm'],
+      ['Ginocchio sx scostamento',s=>s.front?.devL,'%'],['Ginocchio dx scostamento',s=>s.front?.devR,'%'],['Bacino oscillazione',s=>s.front?.pelOsc,'°'],['Somma fastidi (VAS)',s=>QZ.reduce((t,[k])=>t+(s.q[k]||0),0),'']];
+    const f=(v,u)=>v===undefined||v===null||isNaN(v)?'—':(+v).toFixed(u==='°'||u===''?(u===''?0:1):0)+u;
+    cmp=`<h3>Confronto con "${esc(O.label)}"</h3><div class="scroll"><table class="rtab"><tr><th>Misura</th><th>${esc(O.label)}</th><th>Attuale</th></tr>${M.map(([n,g,u])=>`<tr><td>${n}</td><td class="v">${f(g(O),u)}</td><td class="v">${f(g(N),u)}</td></tr>`).join('')}</table></div>`}
+  $('rep').innerHTML=`
+  <p class="small">${VER} · ${new Date().toLocaleString('it-IT')}</p>
+  <h3>Ciclista</h3>${kv([['Nome',r.nome],['Uso / obiettivo',[{strada:'Strada',endurance:'Endurance / gravel',aggressivo:'Aggressiva / aero'}[r.disciplina],r.obiettivo].filter(Boolean).join(' · ')],['Altezza',r.altezza&&r.altezza+' mm'],['Peso',r.peso&&r.peso+' kg'],['Cavallo',r.cavallo&&r.cavallo+' mm'],['Femore / tibia',r.femore&&r.tibia&&`${r.femore} / ${r.tibia} mm`],['Busto / braccio / avambraccio',r.busto&&`${r.busto} / ${r.braccio??'—'} / ${r.avambraccio??'—'} mm`],['Larghezza spalle',r.spalle&&r.spalle+' mm'],['Flessibilità',r.flex+(r.sacrale?` · angolo sacrale ${r.sacrale}°`:'')]])}
+  ${qs.length?`<p><b>Fastidi riferiti:</b> ${qs.map(([k,l])=>`${l} ${N.q[k]}/10`).join(' · ')}</p>`:''}
+  <h3>Bici</h3>${kv([['Bici',bk.modello],['Pedivella',bk.crank&&bk.crank+' mm'],['Sella',bk.sella],['Scarpe e tacchette',bk.scarpe],['Attacco',bk.stem&&`${bk.stem} mm${bk.stemAng?' · '+bk.stemAng+'°':''}`],['Larghezza manubrio',bk.bar&&bk.bar+' mm']])}
+  <div class="scroll"><table class="rtab"><tr><th>Misura</th><th>Col metro</th><th>Da calibrazione</th></tr>${[['Altezza sella (a)','a'],['Arretramento (b)','b'],['Distanza sella–manubrio (d)','d'],['Dislivello (c)','c']].map(([n,k])=>`<tr><td>${n}</td><td class="v">${num(bk[k])??'—'}</td><td class="v">${c?c[k].toFixed(0):'—'}</td></tr>`).join('')}
+  ${c?`<tr><td>Angolo virtuale sella–pedali (g)</td><td class="v">${num(bk.sta)??'—'}</td><td class="v">${c.g.toFixed(1)}°</td></tr><tr><td>BRP X / Z · HB X / Z</td><td></td><td class="v">${c.Xb.toFixed(0)} / ${c.Zb.toFixed(0)} · ${c.Xh.toFixed(0)} / ${c.Zh.toFixed(0)}</td></tr>`:''}</table></div>
+  <h3>Vista laterale</h3>${N.side?`<p>Cadenza ${N.side.cad?N.side.cad.toFixed(0)+' rpm':'n.d.'} · ${N.side.n} fotogrammi${N.side.ratio?` · cerchio del pedale ${Math.round(N.side.ratio*100)}%`:''}${N.side.thigh?` · coscia ≈ ${(N.side.thigh/10).toFixed(0)} cm, tibia ≈ ${(N.side.shank/10).toFixed(0)} cm${r.femore?` (misurate col metro: femore ${(r.femore/10).toFixed(0)}${r.tibia?`, tibia ${(r.tibia/10).toFixed(0)}`:''} cm)`:''}`:''}</p><div class="scroll"><table class="rtab"><tr><th>Angolo</th><th>Valore</th><th>Esito</th></tr>${sideRows}</table></div>`:'<p class="small">Non ancora analizzata in questa sessione.</p>'}
+  <h3>Vista frontale</h3>${fr?`<div class="scroll"><table class="rtab"><tr><th>Misura</th><th>Valore</th><th>Esito</th></tr>${frontRows}</table></div>`:'<p class="small">Non ancora analizzata in questa sessione.</p>'}
+  <h3>Consigli</h3><ul class="recs">${N.recs.map(x=>`<li class="${x.p>1?'p2':''}"><b>${esc(x.area)}</b>${esc(x.txt)}</li>`).join('')}</ul>
+  <p class="small">Indicazioni ricavate da video e misure: una modifica alla volta, nell'ordine altezza → arretramento → manubrio, ripetendo il test dopo ogni cambio. In presenza di dolore persistente rivolgiti a un biomeccanico o a un fisioterapista.</p>
+  ${cmp}`}
+$('cmp').addEventListener('change',report);
+$('bSave').addEventListener('click',()=>{const L=loadSes(),s=snapshot();s.label=$('sesLabel').value.trim()||`Sessione ${L.length+1}`;L.push(s);try{localStorage.setItem('bf_sessions_v1',JSON.stringify(L.slice(-30)));$('saveMsg').textContent=`Salvata "${s.label}". Dopo le modifiche alla bici rifai le analisi e scegli questa sessione in "Confronta con".`}catch(e){$('saveMsg').textContent='Salvataggio non riuscito su questo dispositivo.'}cmpOptions()});
+$('bPrint').addEventListener('click',()=>window.print());
+$('bCopy').addEventListener('click',()=>{const t=$('rep').innerText;$('repTxt').textContent=t;$('repTxt').style.display='block';navigator.clipboard?.writeText(t).then(()=>{$('saveMsg').textContent='Report copiato negli appunti.'},()=>{$('saveMsg').textContent='Copia non consentita: il testo è sotto il report.'})});
+
+let st0=0;try{st0=+(localStorage.getItem('bf_step')||0)}catch(e){}go(st0>=0&&st0<6?st0:0);
 </script>
 </body>
 </html>
